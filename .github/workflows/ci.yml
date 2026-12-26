@@ -1,12 +1,17 @@
 name: CI
 
 # Actions are pinned to a commit: a tag can be moved to other code, and this builds what players run.
-# A push to main becomes :edge, a tag like v0.2.0 becomes :0.2.0 and :latest. A pull request is only tested.
+# A push to main becomes :latest, a tag like v0.2.0 becomes :0.2.0. A pull request is only tested.
 on:
   pull_request:
   push:
     branches: [main]
     tags: ['v*']
+
+# Or an older push that takes longer to build would end up as :latest.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -65,8 +70,9 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: latest=false
           tags: |
-            type=edge,branch=main
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
