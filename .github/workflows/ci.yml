@@ -1,17 +1,17 @@
 name: CI
 
 # Actions are pinned to a commit: a tag can be moved to other code, and this builds what players run.
-# A push to main becomes :latest, a tag like v0.2.0 becomes :0.2.0. A pull request is only tested.
+# A push to main becomes :latest. If something merged since the last release starts with feat or fix,
+# it becomes a release with its own number as well. A pull request is only tested.
 on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
 
-# Or an older push that takes longer to build would end up as :latest.
+# One after the other on main, or an older push that takes longer to build would end up as :latest.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -27,11 +27,6 @@ jobs:
         with:
           node-version: 26
           cache: npm
-
-      # Proxal compares its own version with the tags, so a mismatch would announce an update forever.
-      - name: Tag matches package.json
-        if: github.ref_type == 'tag'
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
 
       - run: npm ci
       - run: npm run lint
@@ -56,10 +51,21 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+      notes: ${{ steps.version.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - id: version
+        run: bash .github/version.sh >> "$GITHUB_OUTPUT"
+      # In every image: Proxal compares this with the releases, and an old number would announce an update forever.
+      - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -72,8 +78,8 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           flavor: latest=false
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-            type=semver,pattern={{version}}
+            type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.version }},enable=${{ steps.version.outputs.release }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -83,3 +89,18 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Last, so that when something fails before, the next run makes the release instead.
+  release:
+    if: needs.image.outputs.release == 'true'
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Proxal $VERSION" --notes "$NOTES"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.image.outputs.version }}
+          NOTES: ${{ needs.image.outputs.notes }}

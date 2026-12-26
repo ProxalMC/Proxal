@@ -665,12 +665,15 @@ Run this way, Proxal keeps its files in the repo folder instead of `data/`, and 
 
 ### Releasing
 
-GitHub Actions tests every pull request and builds the image for both platforms. Every push to `main` becomes `:latest`, which is what everybody gets. A release is a version tag. It stays available under its number, and is what Proxal tells its players about:
+GitHub Actions tests every pull request and builds the image for both platforms. Every push to `main` becomes `:latest`, which is what everybody gets. The title of the merged pull request decides whether it is a release too:
 
-```bash
-npm version minor
-git push --follow-tags
-```
+| Title starts with | Example |
+|---|---|
+| `feat:` | 0.2.1 becomes 0.3.0 |
+| `fix:` | 0.2.1 becomes 0.2.2 |
+| anything else | No release |
+
+A release stays available under its number, is listed under [Releases](https://github.com/ProxalMC/Proxal/releases), and is what Proxal tells its players about. The number comes from the last tag. The one in `package.json` is only filled in for the image, so run from source Proxal shows an old one.
 
 ## License
 
