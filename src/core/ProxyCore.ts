@@ -2,6 +2,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import type * as http from 'http';
 import * as net from 'net';
+import { randomUUID } from 'crypto';
 import { EventEmitter } from 'events';
 import { ProxalConfig, ServerEntry, DEFAULT_CONFIG } from '../types/config';
 import { PacketBus } from './PacketBus';
@@ -10,6 +11,7 @@ import { AuthManager } from '../auth/AuthManager';
 import { ProxyEvent } from '../types/events';
 import { Logger } from '../utils/Logger';
 import { Dialect, SUPPORTED } from './Dialect';
+import { COMPRESSION, KEY_EXCHANGE_SINCE, acceptWithKeys, logInWithKeys } from './KeyExchange';
 import type { Whitelist } from './Whitelist';
 import { CommandSource, OutgoingThrottle, ThrottleStats } from './OutgoingThrottle';
 
@@ -240,6 +242,20 @@ export class ProxyCore extends EventEmitter {
         if (Dialect.supports(protocolVersion)) {
           // Set from the newest version, and decides what a kick message looks like.
           client._supportFeature = require('minecraft-data')(protocolVersion).supportFeature;
+          const refuse = (err: Error): void => {
+            this.log.warn(`A login was refused: ${err.message}`);
+            client.end('Invalid login', JSON.stringify({ text: 'Invalid login' }));
+          };
+          // Missing in minecraft-protocol. Without the first a client from 1.20.5 on does not prove
+          // who it is, the others are new in the packets of 26.2 and 26.4.
+          const { write } = client;
+          client.write = (name, data) => write.call(client, name, name === 'encryption_begin' ? { ...data, shouldAuthenticate: true }
+            : name === 'success' ? { ...data, sessionId: randomUUID(), options: COMPRESSION } : data);
+          if (protocolVersion >= KEY_EXCHANGE_SINCE) {
+            const server = this.server as unknown as Parameters<typeof acceptWithKeys>[1] & { options: Record<string, unknown> };
+            acceptWithKeys(client as never, server, () => server.options['online-mode'] === true, refuse);
+            return;
+          }
           // minecraft-protocol throws over a secret of the wrong length, or a signature from
           // a client without a key. Nobody has to be logged in to get that far.
           client.on('packet', (data: object, meta: { name: string }) => {
@@ -249,13 +265,9 @@ export class ProxyCore extends EventEmitter {
             try {
               check?.(data);
             } catch (err) {
-              this.log.warn(`A login was refused: ${(err as Error).message}`);
-              client.end('Invalid login', JSON.stringify({ text: 'Invalid login' }));
+              refuse(err as Error);
             }
           });
-          // Missing in minecraft-protocol. Without it a client from 1.20.5 on does not prove who it is.
-          const { write } = client;
-          client.write = (name, data) => write.call(client, name, name === 'encryption_begin' ? { ...data, shouldAuthenticate: true } : data);
         } else if (nextState !== 1) {
           // Its login may have come along already.
           client.removeAllListeners('login_start');
@@ -414,16 +426,16 @@ export class ProxyCore extends EventEmitter {
   }
 
   private async _connectUpstreamWithSession(entry: ServerEntry, sess: Awaited<ReturnType<AuthManager['getSession']>>): Promise<void> {
-    const upstreamClient = mc.createClient({
+    const options = {
       host: entry.host,
       port: entry.port,
       version: this.dialect.version,
       username: sess.selectedProfile.name,
       auth: 'offline',
       keepAlive: false,
-    } as Parameters<typeof mc.createClient>[0]);
+    } as Parameters<typeof mc.createClient>[0];
 
-    return this.loginUpstream(upstreamClient);
+    return this.loginUpstream(mc.createClient(options), options);
   }
 
   private _connectUpstreamOnline(entry: ServerEntry): Promise<void> {
@@ -432,7 +444,7 @@ export class ProxyCore extends EventEmitter {
     const forceRefresh = this.forceReauth;
     this.forceReauth = false;
 
-    const upstreamClient: ReturnType<typeof mc.createClient> = mc.createClient({
+    const options = {
       host: entry.host,
       port: entry.port,
       version: this.dialect.version,
@@ -445,9 +457,10 @@ export class ProxyCore extends EventEmitter {
         if (this.upstream !== upstreamClient) return; // the player left meanwhile
         this.spawnAuthWorld(data as Parameters<typeof this.spawnAuthWorld>[0]);
       },
-    } as Parameters<typeof mc.createClient>[0]);
+    } as Parameters<typeof mc.createClient>[0];
+    const upstreamClient: ReturnType<typeof mc.createClient> = mc.createClient(options);
 
-    return this.loginUpstream(upstreamClient);
+    return this.loginUpstream(upstreamClient, options);
   }
 
   /**
@@ -455,8 +468,9 @@ export class ProxyCore extends EventEmitter {
    * before that, because the packets right behind the login usually arrive in
    * the same read, ahead of anything that waits on this promise.
    */
-  private loginUpstream(upstream: ReturnType<typeof mc.createClient>): Promise<void> {
+  private loginUpstream(upstream: ReturnType<typeof mc.createClient>, options: object): Promise<void> {
     this.upstream = upstream;
+    if (this.dialect.exchangesKeys) logInWithKeys(upstream as never, options);
     // The first one is minecraft-protocol's, and tells the server how Proxal signs chat.
     const [openChat] = upstream.listeners('login') as Array<(login: object) => void>;
     this.startBridging(upstream, openChat);
@@ -567,6 +581,7 @@ export class ProxyCore extends EventEmitter {
       if (meta.state === 'configuration') {
         // Whether to go on is up to the client, and what it knows as well.
         upstream.removeAllListeners('select_known_packs');
+        upstream.removeAllListeners('code_of_conduct');
         const [finish] = upstream.listeners('finish_configuration') as Array<() => void>;
         if (finish) this.finishConfiguration = finish;
         upstream.removeAllListeners('finish_configuration');
@@ -793,7 +808,8 @@ export class ProxyCore extends EventEmitter {
   private keepInLine(upstream: McClient): void {
     upstream.write = (name, data) => {
       try {
-        writePacket(upstream, name, data);
+        // Counted in the wrong order by minecraft-protocol, and zero stands for not counted.
+        writePacket(upstream, name, 'checksum' in data ? { ...data, checksum: 0 } : data);
       } catch (err) {
         this.log.error(`Could not send '${name}' to the server: ${(err as Error).message}`);
       }

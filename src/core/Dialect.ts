@@ -1,6 +1,8 @@
 import { MC_VERSION } from '../constants';
 import type { PacketDirection } from '../types/events';
 import { toJson, toNbt } from './ChatNbt';
+import { KEY_EXCHANGE_SINCE } from './KeyExchange';
+import { repairPlayerInfo } from './LaterVersions';
 
 type Data = Record<string, unknown>;
 interface VersionData {
@@ -10,10 +12,10 @@ interface VersionData {
 }
 const minecraftData = require('minecraft-data') as (version: number | string) => VersionData | null;
 
-/** 1.8 and 1.21.4, as numbers of the protocol. */
+/** 1.8 and 26.4, as numbers of the protocol. */
 const OLDEST = 47;
-const NEWEST = 769;
-export const SUPPORTED = '1.8 - 1.21.4';
+const NEWEST = 778;
+export const SUPPORTED = '1.8 - 26.4';
 
 const NO_SENDER = '00000000-0000-0000-0000-000000000000';
 const ACTION_BAR = 2;
@@ -23,14 +25,16 @@ export interface ChatLine {
   message: string;
   /** 2 is the action bar. Only from the server. */
   position?: number;
-  /** Signed by another player: a client that misses one can no longer follow the rest. */
+  /** From another player, and signed or counted: a client that misses one can no longer follow the rest. */
   fixed?: boolean;
 }
 
 function dataOf(protocol: number): VersionData | null {
   const data = minecraftData(protocol);
   // For a number it does not know it answers with the nearest release, and it knows snapshots.
-  return data?.version.version === protocol && /^1\.[\d.]+$/.test(data.version.minecraftVersion) ? data : null;
+  if (data?.version.version !== protocol || !/^\d+\.[\d.]+$/.test(data.version.minecraftVersion)) return null;
+  repairPlayerInfo(data.protocol.play.toClient.types);
+  return data;
 }
 
 /**
@@ -49,7 +53,11 @@ export class Dialect {
    * a phase with packets of its own that the client can be sent back to.
    */
   readonly configures: boolean;
+  /** From 26.4 on the login is another one. */
+  readonly exchangesKeys: boolean;
   private readonly nbtText: boolean;
+  /** From 1.21.5 on. */
+  private readonly newEvents: boolean;
   private readonly play: VersionData['protocol']['play'];
 
   constructor(protocol: number = OLDEST) {
@@ -60,6 +68,8 @@ export class Dialect {
     this.signsChat = !this.has('toServer', 'chat');
     this.configures = this.has('toClient', 'start_configuration');
     this.nbtText = data.supportFeature('chatPacketsUseNbtComponents');
+    this.newEvents = protocol >= 770;
+    this.exchangesKeys = protocol >= KEY_EXCHANGE_SINCE;
   }
 
   static supports(protocol: number): boolean {
@@ -72,7 +82,7 @@ export class Dialect {
 
   /** A component from JSON to what the packets hold. */
   text(json: string): unknown {
-    return this.nbtText ? toNbt(json) : json;
+    return this.nbtText ? toNbt(json, this.newEvents) : json;
   }
 
   private json(text: unknown): string {
@@ -98,7 +108,7 @@ export class Dialect {
       case 'player_chat': {
         const text = data['unsignedChatContent'] ?? data['formattedMessage'] ?? data['signedChatContent'];
         const signed = [data['signature'], data['previousMessages']].some(part => (part as unknown[] | undefined)?.length);
-        return { message: said(this.json(data['networkName'] ?? data['senderName']), text ? this.json(text) : JSON.stringify(data['plainMessage'])), position: 0, fixed: signed };
+        return { message: said(this.json(data['networkName'] ?? data['senderName']), text ? this.json(text) : JSON.stringify(data['plainMessage'])), position: 0, fixed: signed || data['globalIndex'] !== undefined };
       }
       default:
         return null;

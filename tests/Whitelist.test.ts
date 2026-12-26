@@ -115,7 +115,7 @@ describe('joining', () => {
   afterEach(() => rig.stop());
 
   // From 1.20.2 on a player is turned away in a phase of its own.
-  it.each(['1.8.9', '1.20.4', '1.21.4'])('turns a stranger away on %s before anything happens, and leaves the player alone', async (version) => {
+  it.each(['1.8.9', '1.20.4', '1.21.4', '26.4'])('turns a stranger away on %s before anything happens, and leaves the player alone', async (version) => {
     rig.version = version;
     const { a } = await rig.start();
     const player = await rig.joinGame();
