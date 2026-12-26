@@ -1,6 +1,6 @@
 # Runs on the building machine. All of it is JavaScript, except for better-sqlite3,
 # which brings its binaries for every platform along.
-FROM --platform=$BUILDPLATFORM node:24-slim AS build
+FROM --platform=$BUILDPLATFORM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -10,7 +10,7 @@ RUN npm run build && npm prune --omit=dev --ignore-scripts && mkdir /data
 RUN test -z "$(find node_modules -name '*.node' -not -path '*/better-sqlite3/*')"
 
 # No RUN down here: that would need emulation to build for another platform.
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
