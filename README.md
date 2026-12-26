@@ -32,7 +32,7 @@ Settings, login, plugin data and logs live in `data/`. That folder is all there 
 Optional settings go into a file called `.env` beside `compose.yaml`. Leave out what you do not use, since an empty key would replace the one you saved in Proxal:
 
 ```bash
-# Run a fixed version, or `edge` for the newest unreleased state. Default: latest
+# Stay on a fixed version. Default: latest, the newest state
 #PROXAL_TAG=0.2.0
 #HYPIXEL_API_KEY=
 #URCHIN_API_KEY=
@@ -43,7 +43,7 @@ Optional settings go into a file called `.env` beside `compose.yaml`. Leave out 
 
 ### Updating
 
-Proxal looks for new versions when it starts and every 12 hours. If there is one, it says so in chat when you join. Then, in the folder with `compose.yaml`:
+Proxal looks for new versions when it starts and every 12 hours. If there is one, it says so in chat when you join. Smaller changes come out in between without a message. To get the newest state, run this in the folder with `compose.yaml`:
 
 ```bash
 docker compose pull && docker compose up -d
@@ -657,7 +657,7 @@ Run this way, Proxal keeps its files in the repo folder instead of `data/`, and 
 
 ### Releasing
 
-GitHub Actions tests every pull request and builds the image for both platforms. Every push to `main` becomes `:edge`. A release is a version tag, becomes `:latest`, and is what Proxal tells its players about:
+GitHub Actions tests every pull request and builds the image for both platforms. Every push to `main` becomes `:latest`, which is what everybody gets. A release is a version tag. It stays available under its number, and is what Proxal tells its players about:
 
 ```bash
 npm version minor
