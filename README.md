@@ -153,9 +153,17 @@ Where a plugin runs is part of the plugin, set by whoever wrote it. The dashboar
 
 A `/proxal` command of a plugin that is not active answers with the reason.
 
+### Plugin store
+
+The **Store** tab of the dashboard has the plugins of other players. It shows what each one may do before you install it. After that it is under **Plugins**, switched off, and can be removed there as well. Updates only come when you click on them, and the store says if a new version wants to do more than the one before.
+
+They come from [community-plugins](https://github.com/ProxalMC/community-plugins), where you can submit yours. Every plugin there was checked and read by a person first. That is no guarantee, so look at what it may do.
+
+A plugin you put into `data/plugins/` yourself is never replaced or removed by the store.
+
 ### Plugins of your own
 
-Put the plugin's folder into `data/plugins/`. It shows up in the dashboard, switched off. Plugins by other players are in [community-plugins](https://github.com/ProxalMC/community-plugins), where you can submit yours as well. [API.md](API.md) explains how to write one, and [examples/hello-plugin](examples/hello-plugin) is a small one that works.
+Put the plugin's folder into `data/plugins/`. It shows up in the dashboard, switched off. [API.md](API.md) explains how to write one, and [examples/hello-plugin](examples/hello-plugin) is a small one that works.
 
 Plugins run inside Proxal and are not locked in. Only install what you trust.
 

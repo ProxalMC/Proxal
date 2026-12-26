@@ -30,3 +30,10 @@ export async function fetchJson(url: string, init: RequestInit = {}, timeoutMs =
     remaining: remaining !== null && Number.isFinite(Number(remaining)) ? Number(remaining) : undefined,
   };
 }
+
+/** A file as it is. Throws unless all of it arrived in time. */
+export async function fetchBytes(url: string, timeoutMs = TIMEOUT_MS): Promise<Buffer> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+  if (!res.ok) throw new Error(`${new URL(url).host} answered with ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}

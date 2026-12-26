@@ -12,7 +12,7 @@ import type { TabNames } from '../core/TabNames';
 import type { WebRoutes } from '../core/WebRoutes';
 import type { PluginState, ProxalConfig } from '../types/config';
 import type { Plugin } from './api';
-import { ManifestCommand, matchesServer, matchesVersion, parseManifest, PERMISSIONS, PluginManifest } from './Manifest';
+import { ManifestCommand, matchesServer, matchesVersion, parseManifest, PluginManifest, STORE_MARK, describe } from './Manifest';
 import { ActiveApi, LoadedBase } from './PluginContext';
 import { checkValue, getSetting, parseSchema, setSetting, SettingField, Settings, withDefaults } from './Schema';
 
@@ -52,6 +52,7 @@ export interface Entry {
   /** The folder. */
   dir: string;
   bundled: boolean;
+  fromStore: boolean;
   /** Null while the manifest is not valid. */
   manifest: PluginManifest | null;
   schema: SettingField[];
@@ -234,7 +235,7 @@ export class PluginManager {
     return this.host.config.plugins[id] ?? { enabled: false };
   }
 
-  private setState(id: string, change: Partial<PluginState>): void {
+  setState(id: string, change: Partial<PluginState>): void {
     this.host.config.plugins[id] = { ...this.stateOf(id), ...change };
     this.host.configManager.save(this.host.config);
   }
@@ -565,6 +566,9 @@ export class PluginManager {
       if (!id || /^[_.]/.test(id) || /\.\w+$/.test(id)) return;
       clearTimeout(due.get(id));
       due.set(id, setTimeout(() => {
+        // What the store put in or took out it has reloaded itself.
+        const entry = this.entries.get(id);
+        if (watched.some(folder => fs.existsSync(path.join(folder, id))) ? entry?.fromStore : !entry) return;
         this.host.log.info(`Reloading the plugin ${id}`);
         void this.reload(id).catch((err: Error) => this.host.log.error(`Reloading ${id}: ${err.message}`));
       }, 100));
@@ -694,7 +698,7 @@ export class PluginManager {
       const { enabled, stoppedBecause } = this.stateOf(entry.id);
       const status = brokenBy(entry) ? 'broken' : !enabled ? 'off' : entry.active ? 'active' : entry.startError ? 'broken' : 'waiting';
       const about = {
-        id: entry.id, name: manifest?.name ?? path.basename(entry.id), bundled: entry.bundled, enabled, status,
+        id: entry.id, name: manifest?.name ?? path.basename(entry.id), version: manifest?.version, bundled: entry.bundled, fromStore: entry.fromStore, enabled, status,
         reason: status === 'off' ? stoppedBecause ?? null : status === 'active' ? null : entry.waiting,
         errors: entry.errors,
       };
@@ -702,13 +706,7 @@ export class PluginManager {
       const values = this.settingsOf(entry);
       return {
         ...about,
-        description: manifest.description, version: manifest.version, author: manifest.author,
-        servers: manifest.servers, commandServers: manifest.commandServers ?? manifest.servers,
-        minecraftVersions: manifest.minecraftVersions,
-        dependencies: manifest.dependencies,
-        permissions: manifest.permissions.map(permission => PERMISSIONS[permission]),
-        sendsCommands: manifest.permissions.some(permission => permission === 'server:commands' || permission === 'server:auto-commands'),
-        commands: manifest.commands.map(({ name, aliases, description }) => ({ name, aliases, description })),
+        ...describe(manifest),
         conflicts: enabled ? this.conflictsOf(entry) : [],
         // With a stamp, so that a page fetches the tab again after a change.
         tab: entry.loaded && manifest.tab ? { title: manifest.tab, stamp: fs.statSync(path.join(entry.dir, 'dashboard', 'tab.js')).mtimeMs } : null,
@@ -732,7 +730,7 @@ export class PluginManager {
 
 function blank(id: string, dir: string, bundled: boolean): Entry {
   return {
-    id, dir, bundled, manifest: null, schema: [], problem: null, unmet: null, startError: null, loading: false,
+    id, dir, bundled, fromStore: fs.existsSync(path.join(dir, STORE_MARK)), manifest: null, schema: [], problem: null, unmet: null, startError: null, loading: false,
     loaded: null, active: null, waiting: null, errors: [], settings: null, underEnv: new Map(),
   };
 }

@@ -50,6 +50,9 @@ export interface PluginManifest {
   tab: string | null;
 }
 
+/** A file in the folder of every plugin that came from the store. Only those are ever replaced or removed by it. */
+export const STORE_MARK = '.store';
+
 const ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const COMMAND = /^\/?[a-z0-9]{1,24}$/;
@@ -136,6 +139,19 @@ export function parseManifest(raw: unknown, folder: string): PluginManifest {
     apiVersion: API_VERSION, dependencies, optionalDependencies, minecraftVersions, servers, commandServers,
     permissions: permissions as Permission[], commands: parsedCommands, tab: given['tab'] ?? null,
   } as PluginManifest;
+}
+
+/** What the dashboard tells about a plugin, whether it is here or in the store. */
+export function describe(manifest: PluginManifest) {
+  return {
+    description: manifest.description, version: manifest.version, author: manifest.author,
+    servers: manifest.servers, commandServers: manifest.commandServers ?? manifest.servers,
+    minecraftVersions: manifest.minecraftVersions,
+    dependencies: manifest.dependencies,
+    permissions: manifest.permissions.map(permission => PERMISSIONS[permission]),
+    sendsCommands: manifest.permissions.some(permission => permission === 'server:commands' || permission === 'server:auto-commands'),
+    commands: manifest.commands.map(({ name, aliases, description }) => ({ name, aliases, description })),
+  };
 }
 
 /** `*` is every server, `*.a.b` is a.b and what is below it, `!` in front leaves servers out again. */

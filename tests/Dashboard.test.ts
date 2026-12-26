@@ -5,7 +5,7 @@ import * as net from 'net';
 import * as os from 'os';
 import * as path from 'path';
 import WebSocket from 'ws';
-import { Dashboard, DashboardPlugins } from '../src/ws/Dashboard';
+import { Dashboard, DashboardPlugins, DashboardStore } from '../src/ws/Dashboard';
 import { ProxyRig, wait } from './helpers/proxy';
 
 type Message = { type: string; [key: string]: unknown };
@@ -171,9 +171,11 @@ describe('plugins', () => {
     reload: vi.fn(async () => {}), tabAction: vi.fn(),
     tabFile: vi.fn((id: string, name: string) => (id === 'demo' && name === 'tab.js' ? path.join(dir, 'tab.js') : null)),
   } satisfies DashboardPlugins;
+  const store = { list: vi.fn(async () => [{ id: 'far' }]), install: vi.fn(async () => {}), remove: vi.fn(async () => {}) } satisfies DashboardStore;
   beforeEach(() => {
     vi.clearAllMocks();
     dashboard.plugins = plugins;
+    dashboard.store = store;
   });
 
   it('are there from the start, and are sent again once they changed', async () => {
@@ -205,6 +207,23 @@ describe('plugins', () => {
     plugins.changeSettings.mockImplementationOnce(() => { throw new Error('Names has to be a number'); });
     expect(await ask({ do: 'settings', id: 'demo', values: { names: 'x' } })).toMatchObject({ error: 'Names has to be a number' });
     expect(await ask({ do: 'nonsense', id: 'demo' })).toMatchObject({ error: expect.any(String) });
+  });
+
+  it('come from the store and go again, for a page that is signed in', async () => {
+    const page = open({ key: await signIn() });
+    await page.hello;
+    page.ws.send(JSON.stringify({ do: 'store', id: '', n: 1 }));
+    await vi.waitFor(() => expect(page.got.slice(1)).toEqual([{ type: 'store', plugins: [{ id: 'far' }] }, { type: 'done', n: 1, error: null }]));
+    store.install.mockRejectedValueOnce(new Error('no room'));
+    page.ws.send(JSON.stringify({ do: 'install', id: 'far', values: '1.0.0', n: 2 }));
+    await vi.waitFor(() => expect(page.got.at(-1)).toEqual({ type: 'done', n: 2, error: 'no room' }));
+    expect(store.install).toHaveBeenCalledWith('far', '1.0.0');
+    page.ws.send(JSON.stringify({ do: 'remove', id: 'far', n: 3 }));
+    await vi.waitFor(() => expect(store.remove).toHaveBeenCalledWith('far'));
+
+    const stranger = open({ do: 'install', id: 'far', values: '1.0.0' });
+    expect(await stranger.closed).toBe(4401);
+    expect(store.install).toHaveBeenCalledTimes(1);
   });
 
   it('are out of reach for a page from the moment it is signed out', async () => {

@@ -3,6 +3,7 @@ import { AuthManager } from '../auth/AuthManager';
 import { ConfigManager } from '../config/ConfigManager';
 import { PROXAL_DIR, VERSION } from '../constants';
 import { PluginManager } from '../plugin/PluginManager';
+import { Store } from '../plugin/Store';
 import { ProxalConfig } from '../types/config';
 import { ProxyEvent } from '../types/events';
 import { Logger } from '../utils/Logger';
@@ -92,6 +93,7 @@ export function createCore(options: CoreOptions) {
   actionbar.subscribe(bus);
 
   const web = new WebRoutes(dashboard.serve);
+  const ownPlugins = path.resolve(dataDir, config.pluginDir);
   const plugins: PluginManager = new PluginManager({
     bus, proxy, tracker, actionbar, web, config, configManager, log,
     mojang,
@@ -108,9 +110,10 @@ export function createCore(options: CoreOptions) {
     reserved: CORE_COMMANDS,
   }, [
     { path: options.bundledPlugins, bundled: true },
-    { path: path.resolve(dataDir, config.pluginDir), bundled: false },
+    { path: ownPlugins, bundled: false },
   ]);
   dashboard.plugins = plugins;
+  dashboard.store = new Store(plugins, ownPlugins);
   tracker.onBlockUpdate(update => plugins.tell('blockUpdate', update));
   // Not right at the login: a Microsoft sign-in may come first, and end that connection.
   bus.on('s2c', 'position', () => {

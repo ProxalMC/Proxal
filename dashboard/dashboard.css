@@ -43,7 +43,11 @@ main { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0;
 .plugin-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .plugin-alerts:not(:empty) { padding-bottom: 20px; }
 .plugin-body { display: grid; gap: 24px; padding-bottom: 28px; }
-.plugin-body summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+:is(.plugin-body, #store) summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+#store { display: grid; align-content: start; gap: 20px; }
+#store > .button { justify-self: start; }
+#store .plugin { padding-top: 16px; border-top: 2px solid var(--field-line); }
+#store .plugin-head { padding: 0; }
 .plugin-form { display: grid; gap: 20px; }
 .plugin-section { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: end; gap: 16px 24px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .plugin-section legend { padding: 0 0 10px; font-size: var(--size-heading); }
