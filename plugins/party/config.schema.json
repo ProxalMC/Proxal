@@ -1,0 +1,9 @@
+[
+  { "key": "enabled", "type": "toggle", "default": true, "label": "Follow your party into its chat", "section": "Party", "help": "Also needed for the party counter" },
+  { "key": "inviteStats", "type": "toggle", "default": true, "label": "BedWars stats of whoever invites you", "section": "Party", "help": "Needs the BedWars plugin" },
+  { "key": "acceptCommand", "type": "toggle", "default": true, "label": "/accept takes the last invite", "section": "Party" },
+  { "key": "counter.enabled", "type": "toggle", "default": true, "label": "Tell when a party joins or leaves", "section": "Party counter" },
+  { "key": "counter.announceJoins", "type": "toggle", "default": true, "label": "Joins", "section": "Party counter" },
+  { "key": "counter.announceLeaves", "type": "toggle", "default": true, "label": "Leaves", "section": "Party counter" },
+  { "key": "counter.delayMs", "type": "number", "default": 200, "min": 0, "label": "Time to count together in ms", "section": "Party counter" }
+]

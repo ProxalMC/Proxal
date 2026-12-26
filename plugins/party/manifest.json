@@ -1,0 +1,30 @@
+{
+  "id": "party",
+  "name": "Party",
+  "description": "Switches your chat to the party when you join one and back when you leave, takes invites with /accept, and tells when a party joins the lobby.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "optionalDependencies": ["bedwars"],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "client:send", "server:auto-commands"],
+  "commands": [
+    {
+      "name": "party",
+      "description": "Open the clickable party settings menu",
+      "ownSwitch": true,
+      "help": [
+        ["party on|off", "Toggle chat-channel syncing with your party"],
+        ["party counter on|off", "Toggle party join/leave announcements"],
+        ["party stats on|off", "Toggle the stats lookup on an incoming party invite"],
+        ["party accept [p]", "Accept a party invite (same as /accept)"]
+      ]
+    },
+    {
+      "name": "/accept",
+      "description": "Accept the last party invite, or the one of a player"
+    }
+  ]
+}

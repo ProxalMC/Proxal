@@ -1,0 +1,10 @@
+[
+  { "key": "mode", "type": "choice", "default": "tagged", "options": ["tagged", "always"], "label": "Show for", "help": "tagged: only while you hold the TNT. always: the whole round, whoever is it" },
+  { "key": "showCarriers", "type": "toggle", "default": true, "label": "Tagged players", "help": "Names whoever holds the TNT next to the fuse" },
+  { "key": "fallbackFuse", "type": "number", "default": 30, "min": 0, "label": "Fallback fuse in seconds", "help": "Assumed when nothing on screen counts. 0 shows nothing instead of guessing" },
+  { "key": "display.title", "type": "toggle", "default": true, "label": "Title", "section": "Shown as", "help": "Big number in the middle of the screen" },
+  { "key": "display.actionbar", "type": "toggle", "default": false, "label": "Action bar", "section": "Shown as", "help": "One line above the hotbar" },
+  { "key": "display.bossbar", "type": "toggle", "default": false, "label": "Boss bar", "section": "Shown as", "help": "Bar at the top that empties as the fuse burns" },
+  { "key": "sound", "type": "toggle", "default": true, "label": "Beep near the end", "section": "Sound", "help": "One beep per second, rising in pitch" },
+  { "key": "soundFrom", "type": "number", "default": 5, "min": 0, "label": "Beep from, in seconds", "section": "Sound", "help": "Seconds left when the beeping starts" }
+]

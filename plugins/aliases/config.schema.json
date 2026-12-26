@@ -1,0 +1,3 @@
+[
+  { "key": "aliases", "type": "table", "default": [{"name": "pc", "command": "/chat p", "withArgs": "/pc {args}"}, {"name": "ac", "command": "/chat a", "withArgs": "/ac {args}"}, {"name": "gc", "command": "/chat g", "withArgs": "/gc {args}"}, {"name": "stats", "command": "/proxal bw stats", "withArgs": "/proxal bw stats {args}"}], "columns": [{"key": "name", "label": "Name", "required": true}, {"key": "command", "label": "Command", "required": true}, {"key": "withArgs", "label": "With text"}], "label": "Aliases", "help": "A name without its slash. With text behind it the third column is sent, and {args} there is the text" }
+]

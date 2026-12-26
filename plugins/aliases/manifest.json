@@ -1,0 +1,23 @@
+{
+  "id": "aliases",
+  "name": "Aliases",
+  "description": "Short commands of your own, such as /pc for the party chat.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["*"],
+  "servers": ["*"],
+  "permissions": ["packets:read", "packets:modify", "client:send", "server:commands"],
+  "commands": [
+    {
+      "name": "alias",
+      "description": "List and edit your chat aliases",
+      "help": [
+        ["alias add <n> <cmd>", "Bind /n to a command (| separates the <text> form)"],
+        ["alias args <n> <cmd>", "Set what /n <text> sends ({args} = your text)"],
+        ["alias remove <n>", "Delete an alias"]
+      ]
+    }
+  ]
+}

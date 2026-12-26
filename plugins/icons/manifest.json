@@ -1,0 +1,23 @@
+{
+  "id": "icons",
+  "name": "Icons",
+  "description": "Draws small icons in chat, menus and the tab list, with a resource pack the game gets from Proxal.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*"],
+  "permissions": ["packets:read", "packets:modify", "client:send", "web"],
+  "commands": [
+    {
+      "name": "icons",
+      "description": "Offer the Proxal pack again",
+      "help": [
+        ["icons on|off", "Icons from the Proxal pack or plain text"],
+        ["icons manual", "Install the pack by hand instead"]
+      ],
+      "ownSwitch": true
+    }
+  ]
+}

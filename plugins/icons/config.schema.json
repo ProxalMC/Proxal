@@ -1,0 +1,7 @@
+[
+  { "key": "installed", "type": "toggle", "default": false, "label": "Installed by hand", "help": "Draws the icons without asking the game. Without the pack you see wrong characters" },
+  {
+    "key": "glyphs", "type": "table", "default": [], "label": "Characters of your own", "help": "For a pack of your own. Without a character an icon stays text",
+    "columns": [{ "key": "name", "label": "Icon", "required": true }, { "key": "glyph", "label": "Character" }]
+  }
+]

@@ -1,0 +1,11 @@
+# Only what the image needs, so no login or API key can slip in with a local build.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!src
+!plugins
+!server-icon.png
+!dashboard
+dashboard/token.js
+**/*.test.ts

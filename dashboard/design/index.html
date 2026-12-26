@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxal design system</title>
+<link rel="stylesheet" href="proxal.css">
+<link rel="stylesheet" href="icons.css">
+<style>
+  /* Only for this page */
+  body { display: grid; gap: var(--gap); max-width: 1100px; margin: 0 auto; padding: var(--gap) 16px; }
+  .panel { display: grid; gap: 20px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .cell { display: flex; align-items: center; gap: 12px; }
+  .swatch { flex: none; width: 32px; height: 32px; box-shadow: 0 0 0 2px var(--field-line); }
+  .scroll { overflow-x: auto; }
+  .table { min-width: 460px; }
+</style>
+</head>
+<body>
+<div class="portal" id="portal" aria-hidden="true"></div>
+
+<header class="panel row">
+  <h1>Proxal design system</h1>
+  <button class="button" type="button" id="motion" aria-pressed="false">Pause background</button>
+</header>
+
+<section aria-label="Text on the portal">
+  <p class="plate">Text on the portal always gets a plate</p>
+  <h2 class="plate hero mc-9">Blue</h2>
+  <p class="plate filled" style="--fill: var(--mc-9)">Filled plate, for the one thing that matters</p>
+</section>
+
+<section class="panel">
+  <h2>Colours</h2>
+  <div class="grid">
+      <span class="cell"><span class="swatch" style="background: var(--ground)"></span>--ground</span>
+      <span class="cell"><span class="swatch" style="background: var(--plate)"></span>--plate</span>
+      <span class="cell"><span class="swatch" style="background: var(--field)"></span>--field</span>
+      <span class="cell"><span class="swatch" style="background: var(--button)"></span>--button</span>
+      <span class="cell"><span class="swatch" style="background: var(--line)"></span>--line</span>
+      <span class="cell"><span class="swatch" style="background: var(--frame)"></span>--frame</span>
+      <span class="cell"><span class="swatch" style="background: var(--text)"></span>--text</span>
+      <span class="cell"><span class="swatch" style="background: var(--text-soft)"></span>--text-soft</span>
+      <span class="cell"><span class="swatch" style="background: var(--text-dim)"></span>--text-dim</span>
+      <span class="cell"><span class="swatch" style="background: var(--accent)"></span>--accent</span>
+      <span class="cell"><span class="swatch" style="background: var(--notice)"></span>--notice</span>
+      <span class="cell"><span class="swatch" style="background: var(--warn)"></span>--warn</span>
+      <span class="cell"><span class="swatch" style="background: var(--bad)"></span>--bad</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Minecraft colours</h2>
+  <div class="grid">
+      <span class="mc-0">mc-0 Demo_Otter</span>
+      <span class="mc-1">mc-1 Demo_Otter</span>
+      <span class="mc-2">mc-2 Demo_Otter</span>
+      <span class="mc-3">mc-3 Demo_Otter</span>
+      <span class="mc-4">mc-4 Demo_Otter</span>
+      <span class="mc-5">mc-5 Demo_Otter</span>
+      <span class="mc-6">mc-6 Demo_Otter</span>
+      <span class="mc-7">mc-7 Demo_Otter</span>
+      <span class="mc-8">mc-8 Demo_Otter</span>
+      <span class="mc-9">mc-9 Demo_Otter</span>
+      <span class="mc-a">mc-a Demo_Otter</span>
+      <span class="mc-b">mc-b Demo_Otter</span>
+      <span class="mc-c">mc-c Demo_Otter</span>
+      <span class="mc-d">mc-d Demo_Otter</span>
+      <span class="mc-e">mc-e Demo_Otter</span>
+      <span class="mc-f">mc-f Demo_Otter</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Type</h2>
+  <p style="font-size: var(--size-title); font-weight: 700">Title, 27 px bold</p>
+  <p style="font-size: var(--size-heading); font-weight: 700">Heading, 18 px bold</p>
+  <p>Body, 14 px. 0123456789 ★ ✔ ✘ → ÄÖÜ äöü ß</p>
+  <p style="font-size: var(--size-small); color: var(--text-dim)">Small, 12 px, for labels and times</p>
+</section>
+
+<section class="panel">
+  <h2>Icons</h2>
+  <div class="grid">
+      <span class="cell"><span class="icon large icon-S"></span>S</span>
+      <span class="cell"><span class="icon large icon-PS"></span>PS</span>
+      <span class="cell"><span class="icon large icon-BC"></span>BC</span>
+      <span class="cell"><span class="icon large icon-CC"></span>CC</span>
+      <span class="cell"><span class="icon large icon-CCC"></span>CCC</span>
+      <span class="cell"><span class="icon large icon-C"></span>C</span>
+      <span class="cell"><span class="icon large icon-ALT"></span>ALT</span>
+      <span class="cell"><span class="icon large icon-RN"></span>RN</span>
+      <span class="cell"><span class="icon large icon-BOT"></span>BOT</span>
+      <span class="cell"><span class="icon large icon-A"></span>A</span>
+      <span class="cell"><span class="icon large icon-unknown"></span>unknown</span>
+      <span class="cell"><span class="icon large icon-nick"></span>nick</span>
+      <span class="cell"><span class="icon large icon-finals"></span>finals</span>
+      <span class="cell"><span class="icon large icon-wins"></span>wins</span>
+      <span class="cell"><span class="icon large icon-beds"></span>beds</span>
+      <span class="cell"><span class="icon large icon-streak"></span>streak</span>
+      <span class="cell"><span class="icon large icon-blacklist"></span>blacklist</span>
+      <span class="cell"><span class="icon large icon-anticheat"></span>anticheat</span>
+      <span class="cell"><span class="icon large icon-party"></span>party</span>
+      <span class="cell"><span class="icon large icon-spotify"></span>spotify</span>
+      <span class="cell"><span class="icon large icon-history"></span>history</span>
+      <span class="cell"><span class="icon large icon-alias"></span>alias</span>
+      <span class="cell"><span class="icon large icon-system"></span>system</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Controls</h2>
+  <div class="row">
+    <button class="button" type="button">Button</button>
+    <button class="button" type="button" disabled>Disabled</button>
+    <a href="#portal">Link</a>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Example">
+    <button class="button" type="button" role="tab" aria-selected="true">Chat</button>
+    <button class="button" type="button" role="tab" aria-selected="false">Logs</button>
+  </div>
+  <label class="field">Filter<input type="text" placeholder="Name or word"></label>
+  <label class="field">Choice<select><option>First</option><option>Second</option></select></label>
+  <label class="field">List<textarea rows="2">One in each line</textarea></label>
+  <div class="row">
+    <button class="button switch" type="button" role="switch" aria-checked="true" aria-label="Example">On</button>
+    <button class="button switch" type="button" role="switch" aria-checked="false" aria-label="Example">Off</button>
+    <label class="check"><input type="checkbox" checked>Checked</label>
+    <label class="check"><input type="checkbox">Not checked</label>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Status and badges</h2>
+  <div class="row">
+    <span class="status">Connected</span>
+    <span class="status pending">Connecting</span>
+    <span class="status off">Disconnected</span>
+  </div>
+  <div class="row">
+    <span class="badge mc-c"><span class="icon icon-S"></span>Sniper</span>
+    <span class="badge mc-6"><span class="icon icon-CC"></span>Closet cheater</span>
+    <span class="badge mc-7"><span class="icon icon-nick"></span>Nicked</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Table and meter</h2>
+  <div class="meter" style="--value: 58; --fill: var(--mc-9)" role="img" aria-label="Threat 58 of 100"></div>
+  <div class="scroll">
+    <table class="table">
+      <thead><tr><th scope="col">Player</th><th scope="col">Stars</th><th scope="col">FKDR</th><th scope="col">Threat</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Demo_Otter</th><td>412★</td><td>6.84</td><td class="mc-c">71</td></tr>
+        <tr><th scope="row">Demo_Lynx</th><td>287★</td><td>4.12</td><td class="mc-6">45</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Alerts</h2>
+  <ul class="alerts">
+    <li><span class="icon large icon-anticheat mc-c"></span><strong>Demo_Lynx</strong><time>07:42</time><p class="mc-c">ScaffoldA, VL 15</p><small>Second alert this game</small></li>
+    <li><span class="icon large icon-CC mc-6"></span><strong>Demo_Lynx</strong><time>00:04</time><p class="mc-6">Closet cheater</p><small>Listed on Urchin</small></li>
+  </ul>
+</section>
+
+<footer class="plate" style="font-size: var(--size-small); color: var(--text-dim)">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</footer>
+
+<script src="portal.js"></script>
+<script>
+  const pausePortal = startPortal(document.getElementById('portal'));
+  const motion = document.getElementById('motion');
+  motion.addEventListener('click', () => {
+    const paused = motion.getAttribute('aria-pressed') !== 'true';
+    motion.setAttribute('aria-pressed', String(paused));
+    pausePortal(paused);
+  });
+</script>
+</body>
+</html>

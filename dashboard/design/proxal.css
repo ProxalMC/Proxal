@@ -1,0 +1,145 @@
+/* Proxal design system. See README.md for the rules, index.html for every part. */
+
+@font-face { font-family: Monocraft; font-weight: 400; font-display: swap; src: url(fonts/monocraft-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Monocraft; font-weight: 700; font-display: swap; src: url(fonts/monocraft-latin-700-normal.woff2) format("woff2"); }
+
+:root {
+  /* Surfaces, from the portal upwards */
+  --ground: #050912;
+  --panel: #070d17f2;
+  --plate: #070d17;
+  --field: #0e1b2a;
+  --button: #14283a;
+  --button-hover: #1d394f;
+
+  /* Lines */
+  --line: #1b2f3c;
+  --frame: #24505a;
+  --field-line: #3d6b78;
+
+  /* Text */
+  --text: #eaf6f4;
+  --text-soft: #b9c4d6;
+  --text-dim: #a5b4c7;
+  --disabled: #8494a9;
+
+  /* Minecraft's § colours, exactly as in the game */
+  --mc-0: #000000; --mc-1: #0000aa; --mc-2: #00aa00; --mc-3: #00aaaa;
+  --mc-4: #aa0000; --mc-5: #aa00aa; --mc-6: #ffaa00; --mc-7: #aaaaaa;
+  --mc-8: #555555; --mc-9: #5555ff; --mc-a: #55ff55; --mc-b: #55ffff;
+  --mc-c: #ff5555; --mc-d: #ff55ff; --mc-e: #ffff55; --mc-f: #ffffff;
+
+  /* Meaning */
+  --accent: #5fe3c0;
+  --notice: var(--mc-e);
+  --warn: var(--mc-6);
+  --bad: var(--mc-c);
+
+  /* Type: Monocraft's pixel grid is 9 per em, so headings are multiples of 9 */
+  --font: Monocraft, "Courier New", monospace;
+  --size-small: 12px;
+  --size-body: 14px;
+  --size-heading: 18px;
+  --size-title: 27px;
+  --size-hero: clamp(63px, 9vw, 126px);
+
+  /* Space: one drawn pixel is 4px */
+  --px: 4px;
+  --gap: 32px;
+  --pad: 24px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--text); font: var(--size-body)/1.5 var(--font); }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: var(--size-title); line-height: 1.2; }
+h2, h3 { font-size: var(--size-heading); line-height: 1.3; }
+a { color: var(--accent); }
+a:hover { color: var(--text); }
+:focus-visible { outline: 3px solid var(--notice); outline-offset: 2px; }
+
+/* The moving background, drawn by portal.js. The dots stand in until it runs. */
+.portal {
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(circle at 30% 40%, #63d9c4 0 2px, transparent 2px) 0 0/173px 137px,
+    radial-gradient(circle at 70% 60%, #6a4fc0 0 3px, transparent 3px) 0 0/239px 211px,
+    #07101c;
+}
+.portal canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+/* Everything readable sits on one of these two. The four shadows leave the corners open. */
+.panel {
+  padding: var(--pad); background: var(--panel); margin: var(--px); min-width: 0;
+  box-shadow: 0 calc(-1 * var(--px)) var(--frame), 0 var(--px) var(--frame), calc(-1 * var(--px)) 0 var(--frame), var(--px) 0 var(--frame);
+}
+.plate { width: fit-content; padding: 8px 14px; background: var(--plate); }
+.plate.filled { background: var(--fill, var(--accent)); color: var(--plate); font-size: var(--size-heading); font-weight: 700; }
+.hero { font-size: var(--size-hero); line-height: 1; }
+
+.button {
+  min-height: 44px; padding: 0 16px; border: 0; cursor: pointer;
+  background: var(--button); color: var(--text); font: inherit;
+}
+.button:hover { background: var(--button-hover); }
+.button:disabled { background: var(--field); color: var(--disabled); cursor: not-allowed; }
+
+.field { display: grid; gap: 6px; color: var(--text-dim); font-size: var(--size-small); }
+.button.switch { min-width: 64px; background: var(--field); color: var(--text-soft); box-shadow: inset 0 0 0 2px var(--field-line); }
+.button.switch[aria-checked="true"] { background: var(--accent); color: var(--plate); box-shadow: none; }
+
+.field :is(input, select, textarea) {
+  width: 100%; min-height: 44px; padding: 0 12px; border: 2px solid var(--field-line); border-radius: 0;
+  background: var(--field); color: var(--text); font: var(--size-body) var(--font);
+}
+.field textarea { padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.field :is(input, select, textarea):disabled { color: var(--disabled); }
+.field input::placeholder { color: var(--text-dim); opacity: 1; }
+
+.check { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 4px 12px; min-height: 44px; cursor: pointer; }
+.check input { appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--field-line); background: var(--field); }
+.check input:checked { background: linear-gradient(var(--accent) 0 0) center/12px 12px no-repeat var(--field); border-color: var(--accent); }
+.check small { grid-column: 1 / -1; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 9px 0 9px 12px; text-align: right; font-weight: 400; }
+.table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.table thead th { padding-top: 0; color: var(--text-dim); font-size: var(--size-small); }
+.table tbody :is(th, td) { border-top: 1px solid var(--line); }
+
+/* --value: 0-100, --fill: the team's colour */
+.meter { height: 12px; background: linear-gradient(var(--fill, var(--accent)) 0 0) 0/calc(var(--value) * 1%) 100% no-repeat var(--button); }
+
+.status { display: inline-flex; align-items: center; gap: 10px; }
+.status::before { content: ""; width: 10px; height: 10px; background: var(--accent); }
+.status.pending::before { background: var(--warn); }
+.status.off::before { background: none; box-shadow: inset 0 0 0 2px var(--bad); }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--size-small); }
+
+.alerts { padding: 0; list-style: none; }
+.alerts li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.alerts .icon { grid-row: span 3; }
+.alerts :is(p, small) { grid-column: 2; }
+.alerts :is(small, time) { color: var(--text-dim); font-size: var(--size-small); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: var(--px); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--plate); }
+
+/* Pixel icons in the colour of the text around them. icons.css has the shapes. */
+.icon {
+  flex: none; display: inline-block; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--icon) center/contain no-repeat; mask: var(--icon) center/contain no-repeat;
+}
+.icon.large { width: 32px; height: 32px; }
+
+/* Text from the game, one span per run of the same § codes, with the shadow the game gives it */
+.mc-text { color: var(--mc-f); overflow-wrap: anywhere; white-space: pre-wrap; }
+.mc-text span { text-shadow: 1px 1px color-mix(in srgb, currentColor 25%, black); }
+.mc-l { font-weight: 700; } .mc-o { font-style: italic; } .mc-k { opacity: .65; }
+.mc-n { text-decoration: underline; } .mc-m { text-decoration: line-through; } .mc-n.mc-m { text-decoration: underline line-through; }
+.mc-0 { color: var(--mc-0); } .mc-1 { color: var(--mc-1); } .mc-2 { color: var(--mc-2); } .mc-3 { color: var(--mc-3); }
+.mc-4 { color: var(--mc-4); } .mc-5 { color: var(--mc-5); } .mc-6 { color: var(--mc-6); } .mc-7 { color: var(--mc-7); }
+.mc-8 { color: var(--mc-8); } .mc-9 { color: var(--mc-9); } .mc-a { color: var(--mc-a); } .mc-b { color: var(--mc-b); }
+.mc-c { color: var(--mc-c); } .mc-d { color: var(--mc-d); } .mc-e { color: var(--mc-e); } .mc-f { color: var(--mc-f); }

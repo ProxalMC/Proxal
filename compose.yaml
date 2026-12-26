@@ -1,0 +1,17 @@
+services:
+  proxal:
+    image: ghcr.io/proxalmc/proxal:${PROXAL_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "25565:25565"
+    volumes:
+      # Settings, login and logs. Create the folder yourself: Docker would make it root's.
+      - ./data:/data
+    env_file:
+      - path: .env
+        required: false
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

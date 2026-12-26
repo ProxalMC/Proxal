@@ -1,0 +1,26 @@
+{
+  "id": "blacklist",
+  "name": "Blacklist",
+  "description": "Warns about players that Urchin or Seraph have on their lists.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "optionalDependencies": ["bedwars"],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "client:send", "server:auto-commands"],
+  "commands": [
+    {
+      "name": "bl",
+      "description": "Blacklist status / toggles",
+      "help": [
+        ["bl check <player>", "Look a player up on Urchin and Seraph"],
+        ["bl urchinkey <key>", "Save your Urchin API key"],
+        ["bl seraphkey <key>", "Save your Seraph API key"],
+        ["bl test", "Test both blacklist API keys"],
+        ["bl config", "Open the clickable blacklist settings menu"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "bedwars",
+  "name": "BedWars",
+  "description": "Looks up the players of your BedWars game and ranks the enemy teams, in chat, the tab list, the action bar and here.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "optionalDependencies": ["blacklist"],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "packets:modify", "client:send", "server:auto-commands"],
+  "tab": "Game",
+  "commands": [
+    {
+      "name": "bw",
+      "description": "BedWars utilities status",
+      "help": [
+        ["bw stats <player>", "Look up a player's BedWars stats"],
+        ["bw who", "Run /who and rank the enemy teams"],
+        ["bw setkey <key>", "Save your Hypixel API key"],
+        ["bw config", "Open the clickable BedWars settings menu"],
+        ["bw sidebar", "Dump what the best-team action bar is reading right now"],
+        ["bw private [mode]", "Show or pin whether this counts as a private game"],
+        ["bw debug <on|off>", "Log every chat line BedWars sees, for troubleshooting"]
+      ]
+    }
+  ]
+}

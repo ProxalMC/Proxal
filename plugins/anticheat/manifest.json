@@ -1,0 +1,27 @@
+{
+  "id": "anticheat",
+  "name": "Anticheat",
+  "description": "Watches how the players around you build, and tells you who does it like a cheat. It never touches the game itself.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*"],
+  "commandServers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "client:send", "server:auto-commands"],
+  "commands": [
+    {
+      "name": "ac",
+      "description": "Anticheat status / toggles / lookup",
+      "help": [
+        ["ac list", "List the checks"],
+        ["ac <check> on|off", "Switch one check"],
+        ["ac lookup <player>", "Show a player's violations this session"],
+        ["ac flush", "Clear all violations"],
+        ["ac config", "Open the clickable anticheat settings menu"]
+      ]
+    }
+  ],
+  "tab": "Anticheat"
+}

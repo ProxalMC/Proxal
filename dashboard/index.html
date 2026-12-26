@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxal</title>
+<link rel="stylesheet" href="design/proxal.css">
+<link rel="stylesheet" href="design/icons.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="portal" id="portal" aria-hidden="true"></div>
+
+<header class="panel top">
+  <h1>Proxal</h1>
+  <span class="status pending" id="status" role="status">Connecting</span>
+  <span id="server"></span>
+  <span class="version" id="version"></span>
+  <button class="button" type="button" id="motion" aria-pressed="false">Pause background</button>
+</header>
+
+<form class="panel login" id="login" hidden>
+  <h2>Sign in</h2>
+  <p>Type <strong>/proxal dashboard</strong> in Minecraft and enter the code it shows, or click the link there.</p>
+  <label class="field">Code<input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" required></label>
+  <p class="wrong" id="wrong" role="alert"></p>
+  <button class="button" type="submit">Sign in</button>
+</form>
+
+<main class="panel" id="main" hidden>
+  <div class="notice" id="signin" hidden>
+    <strong>Microsoft sign-in needed</strong>
+    <span>Open <a id="signin-link" target="_blank" rel="noreferrer"></a> and enter <strong id="signin-code"></strong></span>
+  </div>
+  <div class="bar">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Views">
+      <button class="button" type="button" role="tab" id="tab-plugins" aria-controls="plugins">Plugins</button>
+      <button class="button" type="button" role="tab" id="tab-chat" aria-controls="chat">Chat</button>
+      <button class="button" type="button" role="tab" id="tab-log" aria-controls="log">Logs</button>
+      <button class="button" type="button" role="tab" id="tab-other" aria-controls="other">Events</button>
+    </div>
+    <label class="field" id="filter-field">Filter<input type="text" id="filter" autocomplete="off" placeholder="Name or word"></label>
+  </div>
+  <div id="plugins" role="tabpanel" aria-labelledby="tab-plugins" tabindex="0"></div>
+  <div class="feed" id="chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0"></div>
+  <div class="feed" id="log" role="tabpanel" aria-labelledby="tab-log" tabindex="0"></div>
+  <div class="feed" id="other" role="tabpanel" aria-labelledby="tab-other" tabindex="0"></div>
+</main>
+
+<footer class="plate">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</footer>
+
+<script src="design/portal.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

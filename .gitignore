@@ -1,0 +1,32 @@
+node_modules/
+dist/
+bin/
+.claude/
+*.js.map
+
+# What Proxal writes when it runs from source: settings, logins, API keys, logs.
+/config/
+/auth_cache/
+/data/
+/logs/
+/config.json
+/config.json.*
+/dashboard/token.js
+*.log
+.env
+.env.*
+
+# Only the official plugins belong here, so one of your own cannot be committed by accident.
+/plugins/*
+!/plugins/_lib/
+!/plugins/aliases/
+!/plugins/anticheat/
+!/plugins/bedwars/
+!/plugins/bedwarsqueue/
+!/plugins/blacklist/
+!/plugins/chatfilter/
+!/plugins/icons/
+!/plugins/namehistory/
+!/plugins/party/
+!/plugins/spotify/
+!/plugins/tnttag/

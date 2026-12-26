@@ -1,0 +1,13 @@
+[
+  { "key": "urchinApiKey", "type": "secret", "default": "", "env": "URCHIN_API_KEY", "label": "Urchin API key", "section": "General", "help": "Either key alone works" },
+  { "key": "seraphApiKey", "type": "secret", "default": "", "env": "SERAPH_API_KEY", "label": "Seraph API key", "section": "General" },
+  { "key": "cacheTtlMs", "type": "number", "default": 1800000, "min": 0, "label": "Cache in ms", "section": "General" },
+  { "key": "alerts.enabled", "type": "toggle", "default": true, "label": "Alerts in chat", "section": "Alerts" },
+  { "key": "alerts.sound", "type": "toggle", "default": true, "label": "With a sound", "section": "Alerts" },
+  { "key": "alerts.delayMs", "type": "number", "default": 500, "min": 0, "label": "Wait before an alert in ms", "section": "Alerts", "help": "So that it lands under the stats of the same /who" },
+  { "key": "lobbyChat", "type": "toggle", "default": false, "label": "Check everyone who talks in a queue", "section": "Alerts" },
+  { "key": "tabTags", "type": "toggle", "default": true, "label": "Badges in the tab list", "section": "Badges" },
+  { "key": "chatTags", "type": "toggle", "default": true, "label": "Badges behind BedWars stats", "section": "Badges" },
+  { "key": "partyChat.enabled", "type": "toggle", "default": false, "label": "Tell the party about serious tags", "section": "Party chat" },
+  { "key": "partyChat.delayMs", "type": "number", "default": 500, "min": 0, "label": "Gap between messages in ms", "section": "Party chat" }
+]

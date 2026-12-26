@@ -1,0 +1,4 @@
+[
+  { "key": "greeting", "type": "text", "default": "Hello", "maxLength": 40, "label": "Greeting" },
+  { "key": "onJoin", "type": "toggle", "default": true, "label": "Greet me", "help": "A second after joining a server" }
+]

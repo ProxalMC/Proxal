@@ -1,0 +1,97 @@
+{
+  "id": "bedwarsqueue",
+  "name": "BedWars queues",
+  "description": "Short commands such as /solos and /2s that queue you for a BedWars mode.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*.hypixel.net"],
+  "permissions": ["server:commands"],
+  "commands": [
+    {
+      "name": "/solos",
+      "aliases": ["/solo", "/1s"],
+      "description": "Play BedWars Solos"
+    },
+    {
+      "name": "/duos",
+      "aliases": ["/2s"],
+      "description": "Play BedWars Duos"
+    },
+    {
+      "name": "/threes",
+      "aliases": ["/3s"],
+      "description": "Play BedWars Threes"
+    },
+    {
+      "name": "/fours",
+      "aliases": ["/4s"],
+      "description": "Play BedWars Fours"
+    },
+    {
+      "name": "/capture",
+      "description": "Play BedWars Capture"
+    },
+    {
+      "name": "/rushduos",
+      "aliases": ["/rush2s"],
+      "description": "Play BedWars Rush Duos"
+    },
+    {
+      "name": "/rushfours",
+      "aliases": ["/rush4s"],
+      "description": "Play BedWars Rush Fours"
+    },
+    {
+      "name": "/ultimateduos",
+      "aliases": ["/ultimate2s"],
+      "description": "Play BedWars Ultimate Duos"
+    },
+    {
+      "name": "/ultimatefours",
+      "aliases": ["/ultimate4s"],
+      "description": "Play BedWars Ultimate Fours"
+    },
+    {
+      "name": "/castles",
+      "aliases": ["/castle"],
+      "description": "Play BedWars Castle"
+    },
+    {
+      "name": "/4v4",
+      "description": "Play BedWars 4v4"
+    },
+    {
+      "name": "/voidlessduos",
+      "aliases": ["/voidless2s"],
+      "description": "Play BedWars Voidless Duos"
+    },
+    {
+      "name": "/voidlessfours",
+      "aliases": ["/voidless4s"],
+      "description": "Play BedWars Voidless Fours"
+    },
+    {
+      "name": "/armedduos",
+      "aliases": ["/armed2s"],
+      "description": "Play BedWars Armed Duos"
+    },
+    {
+      "name": "/armedfours",
+      "aliases": ["/armed4s"],
+      "description": "Play BedWars Armed Fours"
+    },
+    {
+      "name": "/luckyduos",
+      "aliases": ["/lucky2s"],
+      "description": "Play BedWars Lucky Duos"
+    },
+    {
+      "name": "/luckyfours",
+      "aliases": ["/lucky4s"],
+      "description": "Play BedWars Lucky Fours"
+    }
+  ]
+}

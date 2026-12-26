@@ -1,0 +1,23 @@
+[
+  { "key": "userId", "type": "text", "default": "", "label": "Discord user ID", "section": "General", "help": "The number, not the name. The account has to be in discord.gg/lanyard" },
+  { "key": "refreshMs", "type": "number", "default": 15000, "min": 5000, "label": "Ask again every … ms", "section": "General" },
+  { "key": "partySong", "type": "toggle", "default": false, "label": "Answer !song in party chat", "section": "General" },
+  { "key": "actionbar.enabled", "type": "toggle", "default": true, "label": "Track on the action bar", "section": "Action bar" },
+  { "key": "actionbar.layout", "type": "choice", "default": "song-artist", "options": ["song-artist", "artist-song", "song-only", "artist-only"], "label": "Order", "section": "Action bar" },
+  { "key": "actionbar.separator", "type": "text", "default": "-", "label": "Between the parts", "section": "Action bar" },
+  { "key": "actionbar.prefix", "type": "text", "default": "", "label": "In front of the track", "section": "Action bar" },
+  { "key": "actionbar.album", "type": "toggle", "default": false, "label": "With the album", "section": "Action bar" },
+  { "key": "actionbar.whenIdle", "type": "toggle", "default": false, "label": "Also while nothing plays", "section": "Action bar" },
+  { "key": "actionbar.idleText", "type": "text", "default": "Nothing playing", "label": "Text while nothing plays", "section": "Action bar" },
+  { "key": "announce.enabled", "type": "toggle", "default": false, "label": "New tracks in your chat", "section": "Announce" },
+  { "key": "announce.onlyOnChange", "type": "toggle", "default": true, "label": "Only when the track changes", "section": "Announce" },
+  { "key": "announce.onStopped", "type": "toggle", "default": false, "label": "Also when the music stops", "section": "Announce" },
+  { "key": "announce.prefix", "type": "text", "default": "Now playing", "label": "In front of a new track", "section": "Announce" },
+  { "key": "announce.stoppedText", "type": "text", "default": "Playback stopped", "label": "Text when the music stops", "section": "Announce" },
+  { "key": "colors.prefix", "type": "text", "default": "§7", "maxLength": 20, "label": "Prefix", "section": "Colours", "help": "Colour codes such as §a" },
+  { "key": "colors.song", "type": "text", "default": "§a", "maxLength": 20, "label": "Song", "section": "Colours" },
+  { "key": "colors.artist", "type": "text", "default": "§f", "maxLength": 20, "label": "Artist", "section": "Colours" },
+  { "key": "colors.album", "type": "text", "default": "§7", "maxLength": 20, "label": "Album", "section": "Colours" },
+  { "key": "colors.separator", "type": "text", "default": "§8", "maxLength": 20, "label": "Separator", "section": "Colours" },
+  { "key": "colors.idle", "type": "text", "default": "§7", "maxLength": 20, "label": "Idle text", "section": "Colours" }
+]

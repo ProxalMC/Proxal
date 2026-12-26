@@ -1,0 +1,21 @@
+{
+  "id": "tnttag",
+  "name": "TNT Tag",
+  "description": "Shows the TNT Tag fuse on screen while you are it.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "client:send"],
+  "commands": [
+    {
+      "name": "tnttag",
+      "description": "TNT Tag fuse timer",
+      "help": [
+        ["tnttag on|off", "Switch the fuse timer on or off"]
+      ]
+    }
+  ]
+}

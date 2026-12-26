@@ -1,0 +1,21 @@
+/* The game's dark red and dark grey are too dark for the names and numbers here. */
+#plugin-bedwars { --mc-4: var(--mc-c); --mc-8: var(--mc-7); }
+#plugin-bedwars .icon { width: 1em; height: 1em; vertical-align: -.1em; }
+.strongest { margin-bottom: var(--gap); }
+.strongest .hero { margin: 8px 0 12px; overflow-wrap: anywhere; }
+.unknown { color: var(--text-dim); }
+.team + .team { margin-top: var(--gap); }
+.team-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.team-head h3 { flex: 0 0 5em; }
+.team-head .meter { flex: 1; }
+.team-head > :last-child { min-width: 2ch; text-align: right; font-size: var(--size-heading); }
+.team .table { table-layout: fixed; }
+.team .table th:first-child { width: 48%; overflow-wrap: anywhere; }
+.team td, .team td .mc-text { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .team .table :is(th, td) { padding-left: 6px; }
+  .team .table th:first-child { width: 49%; padding-left: 0; }
+  /* WLR: four numbers do not fit next to a name. */
+  .team .table :is(th, td):nth-child(4) { display: none; }
+}

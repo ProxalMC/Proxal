@@ -1,0 +1,22 @@
+{
+  "id": "hello-plugin",
+  "name": "Hello",
+  "description": "Greets you when you join, and counts who says hello in chat.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["*"],
+  "servers": ["*"],
+  "permissions": ["packets:read", "client:send"],
+  "commands": [
+    {
+      "name": "hello",
+      "description": "Greet somebody, only for you to see",
+      "help": [
+        ["hello <name>", "Greet that one"]
+      ]
+    }
+  ],
+  "tab": "Hello"
+}

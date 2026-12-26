@@ -1,0 +1,23 @@
+{
+  "id": "namehistory",
+  "name": "Name history",
+  "description": "Shows the past names of an account.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["*"],
+  "servers": ["*"],
+  "permissions": ["client:send"],
+  "commands": [
+    {
+      "name": "nh",
+      "description": "Open the clickable name history settings menu",
+      "help": [
+        ["nh <player>", "Look up a player's name history"],
+        ["nh amount <n>", "How many past names a lookup prints"],
+        ["nh on|off", "Toggle name history lookups"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "spotify",
+  "name": "Spotify",
+  "description": "Shows on the action bar what you are listening to on Spotify, read from your Discord status through Lanyard.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["*"],
+  "servers": ["*"],
+  "commandServers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "client:send", "server:auto-commands"],
+  "commands": [
+    {
+      "name": "sp",
+      "aliases": ["spotify"],
+      "description": "What Spotify is showing right now",
+      "help": [
+        ["sp user <id>", "Read a Discord account's Spotify activity"],
+        ["sp refresh", "Fetch the current track now"],
+        ["sp config", "Open the clickable Spotify settings menu"]
+      ]
+    }
+  ]
+}

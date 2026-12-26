@@ -1,0 +1,69 @@
+/* Only the layout of this page. Everything it is made of comes from design/proxal.css. */
+
+body { display: flex; flex-direction: column; gap: 20px; height: 100vh; height: 100dvh; padding: 24px clamp(8px, 2.4vw, 36px) 16px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 14px 20px; }
+.version { margin-left: auto; color: var(--text-dim); }
+
+.login { display: grid; gap: 20px; width: min(480px, 100%); margin: auto; }
+.login input { text-transform: uppercase; }
+.login input::placeholder { text-transform: none; }
+.wrong { color: var(--bad); }
+.wrong:empty { display: none; }
+
+main { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.notice { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 12px 16px; background: var(--notice); color: var(--plate); }
+.notice a { color: inherit; }
+.bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+/* The name beside the input keeps the bar as high as the tabs, which would jump otherwise. */
+.bar .field { flex: 0 1 340px; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+
+.feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.feed:empty::before { content: "Nothing here yet."; color: var(--text-dim); }
+.line { display: flex; align-items: baseline; gap: 14px; padding: 3px 0; }
+.line time { flex: none; color: var(--text-dim); font-size: var(--size-small); }
+.line .text { flex: 1; min-width: 0; }
+.kind { flex: none; min-width: 5ch; }
+.feed .icon { width: 1em; height: 1em; vertical-align: -.1em; }
+
+.soft { color: var(--text-soft); }
+
+#plugins, .plugin-tab { flex: 1; min-height: 0; overflow-y: auto; padding-right: 12px; }
+#plugins:empty::before { content: "No plugins found."; color: var(--text-dim); }
+.plugin + .plugin { border-top: 1px solid var(--line); }
+.plugin-head { display: flex; align-items: center; gap: 12px 20px; padding: 14px 0; }
+.plugin-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plugin-head .status { min-width: 8ch; }
+.plugin-body { display: grid; gap: 24px; padding: 4px 0 28px; }
+.plugin-form { display: grid; gap: 20px; }
+.plugin-section { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: end; gap: 16px 24px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.plugin-section legend { padding: 0 0 10px; font-size: var(--size-heading); }
+.plugin-section > :is(small, .plugin-table) { grid-column: 1 / -1; }
+.plugin-end { display: flex; align-items: center; gap: 16px; }
+.plugin-table > div { display: grid; gap: 12px; margin: 10px 0; }
+.plugin-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.plugin-row .field { flex: 1 1 160px; }
+.secret { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.secret .field { flex: 1 1 0; min-width: 0; }
+.secret small { flex-basis: 100%; }
+.plugin-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; margin: 0 0 14px; }
+.plugin-facts dt { grid-column: 1; color: var(--text-dim); }
+.plugin-facts dd { grid-column: 2; margin: 0; overflow-wrap: anywhere; }
+.plugin-errors { padding: 0; list-style: none; color: var(--bad); overflow-wrap: anywhere; }
+
+.INFO { color: var(--accent); }
+.WARN { color: var(--warn); }
+.ERROR { color: var(--bad); }
+.DEBUG { color: var(--text-dim); }
+
+footer { color: var(--text-dim); font-size: var(--size-small); }
+
+@media (max-width: 600px) {
+  body { gap: 12px; padding-top: 8px; }
+  .panel { padding: 14px; }
+  .line { gap: 8px; }
+  .bar .field { flex-basis: 100%; }
+  .bar .button { padding: 0 10px; }
+  .plugin-head { flex-wrap: wrap; }
+  .plugin-about { flex-basis: 60%; }
+}

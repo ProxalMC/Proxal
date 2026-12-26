@@ -1,0 +1,4 @@
+[
+  { "key": "historyAmount", "type": "number", "default": 5, "min": 1, "label": "Names", "help": "How many past names one lookup prints, counting the original" },
+  { "key": "cacheTtlMs", "type": "number", "default": 900000, "min": 0, "label": "Cache in ms", "help": "How long an answer is kept before it is asked for again" }
+]

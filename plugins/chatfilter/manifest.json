@@ -1,0 +1,12 @@
+{
+  "id": "chatfilter",
+  "name": "Chat filter",
+  "description": "Hides chat lines that contain words you choose.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["*"],
+  "servers": ["*"],
+  "permissions": ["packets:read", "packets:modify"]
+}

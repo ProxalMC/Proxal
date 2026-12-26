@@ -1,0 +1,21 @@
+[
+  { "key": "gracePeriodMs", "type": "number", "default": 5000, "min": 0, "label": "Quiet after joining or respawning, in ms", "section": "General" },
+  { "key": "rateLimit.enabled", "type": "toggle", "default": true, "label": "Limit the alerts about one player", "section": "General" },
+  { "key": "rateLimit.maxAlerts", "type": "number", "default": 20, "min": 1, "label": "Alerts at most", "section": "General" },
+  { "key": "rateLimit.timeWindowMs", "type": "number", "default": 300000, "min": 0, "label": "Within … ms", "section": "General" },
+  { "key": "autoWdr.enabled", "type": "toggle", "default": false, "label": "Report with /wdr by itself", "section": "Reports", "help": "Each check has to allow it as well" },
+  { "key": "autoWdr.maxPerPlayerPerSession", "type": "number", "default": 1, "min": 1, "label": "Reports of one player at most", "section": "Reports" },
+  { "key": "checks.ScaffoldA.enabled", "type": "toggle", "default": true, "label": "Run this check", "section": "ScaffoldA" },
+  { "key": "checks.ScaffoldA.runCheckOnSelf", "type": "toggle", "default": true, "label": "Also on yourself", "section": "ScaffoldA" },
+  { "key": "checks.ScaffoldA.autoWdr", "type": "toggle", "default": false, "label": "May report with /wdr", "section": "ScaffoldA" },
+  { "key": "checks.ScaffoldA.vl", "type": "number", "default": 10, "min": 1, "label": "Violations until the first alert", "section": "ScaffoldA" },
+  { "key": "checks.ScaffoldA.alertBuffer", "type": "number", "default": 5, "min": 1, "label": "Then an alert every … violations", "section": "ScaffoldA" },
+  { "key": "checks.ScaffoldA.cooldownMs", "type": "number", "default": 1000, "min": 0, "label": "Gap between alerts in ms", "section": "ScaffoldA" },
+  { "key": "checks.FastPlaceA.enabled", "type": "toggle", "default": true, "label": "Run this check", "section": "FastPlaceA" },
+  { "key": "checks.FastPlaceA.runCheckOnSelf", "type": "toggle", "default": true, "label": "Also on yourself", "section": "FastPlaceA" },
+  { "key": "checks.FastPlaceA.autoWdr", "type": "toggle", "default": false, "label": "May report with /wdr", "section": "FastPlaceA" },
+  { "key": "checks.FastPlaceA.vl", "type": "number", "default": 10, "min": 1, "label": "Violations until the first alert", "section": "FastPlaceA" },
+  { "key": "checks.FastPlaceA.alertBuffer", "type": "number", "default": 5, "min": 1, "label": "Then an alert every … violations", "section": "FastPlaceA" },
+  { "key": "checks.FastPlaceA.cooldownMs", "type": "number", "default": 1000, "min": 0, "label": "Gap between alerts in ms", "section": "FastPlaceA" },
+  { "key": "checks.FastPlaceA.maxPlacesPerSecond", "type": "number", "default": 12, "min": 1, "label": "Blocks per second that still count as human", "section": "FastPlaceA" }
+]

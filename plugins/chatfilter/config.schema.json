@@ -1,0 +1,3 @@
+[
+  { "key": "filters", "type": "list", "default": [], "label": "Hidden text", "help": "A line with one of these in it does not show up. Upper and lower case matter" }
+]
