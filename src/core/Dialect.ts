@@ -128,6 +128,11 @@ export class Dialect {
     if (name === 'player_info' && data['action'] === 'remove_player' && this.has('toClient', 'player_remove')) {
       return ['player_remove', { players: (data['data'] as Array<{ uuid: string }>).map(({ uuid }) => uuid) }];
     }
+    if (name === 'resource_pack_send') {
+      const offer = { forced: false, ...data };
+      // The answer names the pack by this id.
+      return this.has('toClient', name) ? [name, offer] : ['add_resource_pack', { uuid: String(data['hash']).slice(0, 32), ...offer }];
+    }
     return [name, data];
   }
 

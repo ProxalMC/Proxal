@@ -25,6 +25,17 @@ describe('defaults', () => {
     expect(zip.includes('assets/minecraft/mcpatcher/font/unicode_page_34.png')).toBe(true);
   });
 
+  it('lists the icons for 1.13 and later in the cells they are drawn in, and nothing else', () => {
+    const file = path.join('assets', 'minecraft', 'font', 'default.json');
+    const json = fs.readFileSync(path.join(root, 'resourcepack', file), 'utf8');
+    expect(fs.readFileSync(path.join(root, 'plugins', 'icons', 'proxal-icons.zip')).includes(json), 'run python3 tools/build-font-page.py').toBe(true);
+    const { providers: [page] } = JSON.parse(json) as { providers: [{ file: string; chars: string[] }] };
+    expect(page.file).toBe('minecraft:font/unicode_page_34.png');
+    expect(page.chars.map(row => row.length)).toEqual(Array(16).fill(16));
+    const cells = [...page.chars.join('')].flatMap((char, cell) => (char === '\0' ? [] : [[char, 0x3400 + cell]]));
+    expect(cells).toEqual([...new Set(Object.values(DEFAULT_TAG_ICONS))].sort().map(char => [char, char.codePointAt(0)]));
+  });
+
   it('gives the dashboard the current icons', () => {
     const css = fs.readFileSync(path.join(root, 'dashboard', 'design', 'icons.css'), 'utf8');
     expect(css, 'run python3 tools/build-font-page.py').toContain(createHash('sha256').update(source).digest('hex'));

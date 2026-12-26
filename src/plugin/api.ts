@@ -112,7 +112,7 @@ export interface PluginApi<T = Settings> extends PluginBase<T> {
     readonly address: string | null;
     /**
      * Throws when the packet does not fit the protocol, which is that of the player's
-     * version. `chat` and `title` may have the fields of 1.8 on all of them.
+     * version. `chat`, `title` and `resource_pack_send` may have the fields of 1.8 on all of them.
      */
     send(name: string, data: Data): void;
     /** Packet id and fields, without the length. Needs `packets:raw` as well. */
