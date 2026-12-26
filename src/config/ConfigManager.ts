@@ -20,6 +20,8 @@ export class ConfigManager {
 
   load(): ProxalConfig {
     const saved = this.readJson(this.configPath);
+    // The default of 0.1.0, which every saved config holds. Nobody chose it.
+    if (saved['motd'] === '§6Proxal §7Proxy') delete saved['motd'];
     // Nobody has to have changed a setting, but everybody has signed in.
     const isNew = !fs.existsSync(this.configPath) && !fs.existsSync(path.join(this.proxalDir, 'auth_cache'));
     this.old = isNew ? null : structuredClone(saved);

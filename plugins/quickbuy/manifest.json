@@ -1,0 +1,21 @@
+{
+  "id": "quickbuy",
+  "name": "Quick Buy",
+  "description": "Shows the BedWars shop layout of any player, and leads you through the lobby menus to copy it. You do the clicking.",
+  "version": "1.0.0",
+  "author": "Proxal",
+  "apiVersion": 1,
+  "dependencies": ["bedwars"],
+  "minecraftVersions": ["1.8"],
+  "servers": ["*.hypixel.net"],
+  "permissions": ["packets:read", "packets:modify", "client:send"],
+  "commands": [
+    {
+      "name": "shop",
+      "description": "Stop copying a BedWars shop layout",
+      "help": [
+        ["shop <player>", "Show a player's Quick Buy and hotbar, with a button to copy them"]
+      ]
+    }
+  ]
+}

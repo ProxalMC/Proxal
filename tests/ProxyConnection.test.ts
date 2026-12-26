@@ -274,3 +274,9 @@ it.each([['zero', 0], [42, 42]] as const)('shows onlineCount %s in the server li
   const response = await require('minecraft-protocol').ping({ host: '127.0.0.1', port: rig.port, version: '1.8.9' });
   expect(response.players.online).toBe(shown);
 });
+
+it('says in the server list where it leads, in two lines', async () => {
+  await rig.start();
+  const response = await require('minecraft-protocol').ping({ host: '127.0.0.1', port: rig.port, version: '1.8.9' });
+  expect(response.description).toEqual({ text: '§f§lProxal\n§b→ §7a' });
+});
