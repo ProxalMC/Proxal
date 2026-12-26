@@ -71,9 +71,9 @@ Proxal reads `data/config.json`, and creates it the first time you change a sett
 | `listenHost` | `string` | `"0.0.0.0"` | Bind address |
 | `defaultServer` | `string` | `"hypixel"` | Server name to connect to on startup |
 | `servers` | `ServerEntry[]` | `[{name:"hypixel",...}]` | Known servers list |
-| `motd` | `string` | `"§6Proxal §7Proxy"` | Proxy MOTD (supports `§` color codes) |
+| `motd` | `string` | `"§f§lProxal\n§b→ §7{server}"` | What the server list shows. Takes `§` color codes, `\n` for the second line, and `{server}` for the name of the default server |
 | `maxPlayers` | `number` | `1` | Max players shown in server list |
-| `favicon` | `string\|null` | `null` | Path to a 64×64 `server-icon.png` |
+| `favicon` | `string\|null` | `null` | Path to a 64×64 PNG to show in the server list instead of Proxal's icon |
 | `onlineCount` | `"real"\|"zero"\|number` | `"real"` | Online count in server list ping |
 | `webSocket.enabled` | `boolean` | `false` | Enable WebSocket event stream on startup |
 | `webSocket.port` | `number` | `8080` | WebSocket server port |

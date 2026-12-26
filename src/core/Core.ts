@@ -1,7 +1,7 @@
 import * as path from 'path';
 import { AuthManager } from '../auth/AuthManager';
 import { ConfigManager } from '../config/ConfigManager';
-import { VERSION } from '../constants';
+import { PROXAL_DIR, VERSION } from '../constants';
 import { PluginManager } from '../plugin/PluginManager';
 import { ProxalConfig } from '../types/config';
 import { ProxyEvent } from '../types/events';
@@ -65,7 +65,7 @@ export function createCore(options: CoreOptions) {
   const mojang = new Mojang();
   const whitelist = new Whitelist(config, configManager, mojang, log);
   const proxy = new ProxyCore(config, bus, tracker, new AuthManager(config, dataDir), dataDir, log, whitelist);
-  const favicon = config.favicon ? configManager.loadFavicon(config.favicon) : null;
+  const favicon = configManager.loadFavicon(config.favicon ?? path.join(PROXAL_DIR, 'server-icon.png'));
   if (favicon) proxy.setFavicon(favicon);
 
   const broadcaster = new WebSocketBroadcaster(() => createDashboardToken(path.join(dataDir, 'dashboard', 'token.js')), (msg) => {

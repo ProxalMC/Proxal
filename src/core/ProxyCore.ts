@@ -213,7 +213,7 @@ export class ProxyCore extends EventEmitter {
       fallbackVersion: new Dialect().version,
       port: this.config.listenPort,
       host: this.config.listenHost,
-      motd: this.config.motd,
+      motd: this.config.motd.replaceAll('{server}', this.config.defaultServer),
       maxPlayers: this.config.maxPlayers,
       // Would check signatures that are none of the server's, and end the connection over them.
       beforeLogin: (client: { supportFeature(name: string): boolean }) => {
