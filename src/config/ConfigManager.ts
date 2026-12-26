@@ -82,7 +82,7 @@ export class ConfigManager {
     try {
       list = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (err) {
-      throw new Error(`${file} could not be read (${(err as Error).message}). Fix it, or delete it to let the next player who joins start a new one`);
+      throw new Error(`${file} could not be read (${(err as Error).message}). Fix it, or delete it to let the next player who joins start a new one`, { cause: err });
     }
     const valid = Array.isArray(list) && list.every(entry => typeof entry?.name === 'string' && ['string', 'undefined'].includes(typeof entry.uuid));
     if (!valid) throw new Error(`${file} has to be a list like [{ "name": "Steve" }]`);
