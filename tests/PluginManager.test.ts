@@ -247,7 +247,8 @@ describe('a plugin with errors', () => {
   it('that builds a broken packet costs the player nothing', async () => {
     rig.plugin('broken', { permissions: ['packets:read', 'packets:raw', 'client:send', 'server:send'] }, `
       onEnable(api) {
-        const go = f => api.timers.after(100, f);
+        // Not before the player is in the world: until then nothing is sent, broken or not.
+        const go = f => api.packets.on('s2c', 'position', () => { api.timers.after(1, f); });
         go(() => api.client.send('chat', { message: 5 })); go(() => api.client.send('nonsense', {}));
         go(() => api.client.sendRaw(Buffer.from([0xff, 0xff]))); go(() => api.server.sendRaw(Buffer.from([0x01, 0x01, 0x61])));
       }`);
