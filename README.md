@@ -99,6 +99,18 @@ Proxal reads `data/config.json`, and creates it the first time you change a sett
 
 ---
 
+## Whitelist
+
+Only players on the whitelist can join. It cannot be switched off, but there is nothing to set up: **whoever joins first is put on it**, and everybody else is turned away until you let them in with `/proxal whitelist add <name>`. Everybody on it can change it too, so only add people you trust. This also goes for an installation from before there was a whitelist. If others can reach your Proxal, join right after you start or update it.
+
+Proxal remembers the account and not just the name, so a new name changes nothing. In [offline mode](#authentication) nobody proves who they are, and the whitelist only compares names: anyone who knows yours gets in.
+
+Taking somebody off the list does not sign their browser out of the dashboard. `/proxal dashboard logout` does that, for all browsers.
+
+The list is in `data/whitelist.json`. If somebody else was faster, stop Proxal, delete that file, and start it again. If Proxal cannot read the file, it does not start.
+
+---
+
 ## Switching Servers
 
 Use in-game chat commands (type them in Minecraft chat):
@@ -187,6 +199,9 @@ then offers `[Show N hidden messages]` to replay what was held (up to 200 lines)
 | `/proxal ws on` | Start the WebSocket event stream |
 | `/proxal ws off` | Stop the WebSocket event stream |
 | `/proxal reauth` | Force re-authentication with Microsoft |
+| `/proxal whitelist` | List who may join |
+| `/proxal whitelist add <name>` | Let a player join |
+| `/proxal whitelist remove <name>` | No longer let them join. You cannot remove yourself |
 | `/proxal party [config general\|counter]` | Open the party menu, or one section of it |
 | `/proxal party on\|off` | Toggle chat-channel syncing with your party |
 | `/proxal party counter on\|off` | Toggle party join/leave announcements |

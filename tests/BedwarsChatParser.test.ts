@@ -48,6 +48,12 @@ describe('parseWhoList', () => {
 });
 
 describe('parseLobbyChat', () => {
+  it('is quick with a line full of brackets', () => {
+    const start = Date.now();
+    expect(parseLobbyChat('[a]'.repeat(80) + '!')).toBeNull();
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it('reads sender and message past the rank tags', () => {
     expect(parseLobbyChat('[MVP++] Alice: gg wp')).toEqual({ sender: 'Alice', message: 'gg wp' });
   });

@@ -56,7 +56,7 @@ export interface LobbyMessage {
 // plain ": " separator or Hypixel's " » ". Names are 3-16 characters, which also
 // keeps short system words from parsing as a sender. Guild/party/whisper lines
 // carry their own prefix word and are rejected below.
-const CHAT_PATTERN = /^(?:\[.*?\]\s*)*([A-Za-z0-9_]{3,16})(?::| »)\s?(.*)$/;
+const CHAT_PATTERN = /^(?:\[[^\]]*\]\s*)*([A-Za-z0-9_]{3,16})(?::| »)\s?(.*)$/;
 const NON_LOBBY_PREFIXES = ['From ', 'To ', 'Guild >', 'Party >', 'Officer >', 'Co-op >'];
 
 /** Public lobby/pre-game chat only — whispers, guild and party chat return null. */
