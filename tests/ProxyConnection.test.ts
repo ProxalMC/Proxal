@@ -191,6 +191,7 @@ describe('losing and leaving servers', () => {
 
 describe('a second client', () => {
   it('is turned away under another name, leaving the first session alone', async () => {
+    rig.whitelist = [{ name: 'Tester' }, { name: 'Other' }];
     const { a } = await rig.start();
     const first = await rig.joinGame();
     const second = rig.join('Other');
@@ -203,6 +204,7 @@ describe('a second client', () => {
   });
 
   it('is not refused over a first one that never got a server', async () => {
+    rig.whitelist = [{ name: 'First' }, { name: 'Second' }];
     await rig.start();
     rig.config.servers = [];
     const first = rig.join('First');

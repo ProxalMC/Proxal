@@ -38,6 +38,7 @@ beforeEach(() => {
     mockServerSwitcher as never,
     plugins as never,
     mockWsBroadcaster as never,
+    { names: () => [], add: vi.fn(), remove: vi.fn() },
   );
 });
 

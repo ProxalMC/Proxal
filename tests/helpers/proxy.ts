@@ -8,6 +8,7 @@ import { toJson } from '../../src/core/ChatNbt';
 import { GameStateTracker } from '../../src/core/GameStateTracker';
 import { PacketBus } from '../../src/core/PacketBus';
 import { ProxyCore } from '../../src/core/ProxyCore';
+import { Whitelist, WhitelistEntry } from '../../src/core/Whitelist';
 import { ServerSwitcher } from '../../src/core/ServerSwitcher';
 import { DEFAULT_CONFIG, ProxalConfig } from '../../src/types/config';
 import { ProxyEvent } from '../../src/types/events';
@@ -98,6 +99,8 @@ export class ProxyRig {
   readonly events: ProxyEvent[] = [];
   /** Options of every upstream client the proxy asked for. */
   readonly upstreamOptions: Array<Record<string, unknown>> = [];
+  /** Who may join. As long as it is empty, the first player is put on it. */
+  whitelist: WhitelistEntry[] = [];
   config: ProxalConfig = structuredClone(DEFAULT_CONFIG);
   proxy!: ProxyCore;
   switcher!: ServerSwitcher;
@@ -136,7 +139,8 @@ export class ProxyRig {
     };
 
     const log = { info() {}, warn() {}, debug() {}, error: (m: string) => { this.errors.push(m); }, close() {} };
-    this.proxy = new ProxyCore(this.config, this.bus, this.tracker, new AuthManager(this.config, this.proxalDir), this.proxalDir, log as never);
+    const whitelist = new Whitelist(this.config, { loadWhitelist: () => this.whitelist, saveWhitelist() {} }, { uuid: async () => null }, log);
+    this.proxy = new ProxyCore(this.config, this.bus, this.tracker, new AuthManager(this.config, this.proxalDir), this.proxalDir, log as never, whitelist);
     this.proxy.on('proxyEvent', (e: ProxyEvent) => this.events.push(e));
     this.switcher = new ServerSwitcher(this.config, { save() {} } as never, this.proxy, this.tracker);
     await this.proxy.start();

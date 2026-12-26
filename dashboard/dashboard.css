@@ -28,13 +28,22 @@ main { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0;
 
 .soft { color: var(--text-soft); }
 
-#plugins, .plugin-tab { flex: 1; min-height: 0; overflow-y: auto; padding-right: 12px; }
-#plugins:empty::before { content: "No plugins found."; color: var(--text-dim); }
-.plugin + .plugin { border-top: 1px solid var(--line); }
-.plugin-head { display: flex; align-items: center; gap: 12px 20px; padding: 14px 0; }
+#plugins, .plugin-tab { flex: 1; min-height: 0; }
+.plugin-tab, #plugins-list, #plugins-detail { overflow-y: auto; padding-right: 12px; }
+#plugins { display: grid; grid-template: minmax(0, 1fr) / 280px minmax(0, 1fr); gap: 24px; }
+#plugins-list { display: grid; align-content: start; gap: 4px; }
+#plugins-list:empty::before { content: "No plugins found."; color: var(--text-dim); }
+.plugin-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; text-align: left; }
+.plugin-item[aria-current="true"] { background: var(--button); box-shadow: inset var(--px) 0 var(--accent); }
+/* Inside, since the list cuts off what sticks out of it. */
+.plugin-item:focus-visible { outline-offset: -3px; }
+.plugin-name { min-width: 0; overflow-wrap: anywhere; }
+.plugin-item .status { flex: none; }
+.plugin-head { display: flex; align-items: center; gap: 12px 20px; padding: 0 0 20px; }
 .plugin-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.plugin-head .status { min-width: 8ch; }
-.plugin-body { display: grid; gap: 24px; padding: 4px 0 28px; }
+.plugin-alerts:not(:empty) { padding-bottom: 20px; }
+.plugin-body { display: grid; gap: 24px; padding-bottom: 28px; }
+.plugin-body summary { min-height: 44px; line-height: 44px; cursor: pointer; }
 .plugin-form { display: grid; gap: 20px; }
 .plugin-section { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: end; gap: 16px 24px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .plugin-section legend { padding: 0 0 10px; font-size: var(--size-heading); }
@@ -66,4 +75,12 @@ footer { color: var(--text-dim); font-size: var(--size-small); }
   .bar .button { padding: 0 10px; }
   .plugin-head { flex-wrap: wrap; }
   .plugin-about { flex-basis: 60%; }
+}
+
+/* Too narrow for two columns: the list goes on top, and both scroll as one. */
+@media (max-width: 800px) {
+  #plugins { display: block; overflow-y: auto; }
+  #plugins-list, #plugins-detail { overflow: visible; padding-right: 0; }
+  #plugins-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: 20px; }
+  .plugin-item { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 6px 12px; }
 }

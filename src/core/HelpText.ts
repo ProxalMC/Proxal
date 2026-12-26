@@ -15,6 +15,8 @@ const BUILTINS = [
   ['dashboard logout',   'Sign all your browsers out of the dashboard'],
   ['ws <on|off>',        'Toggle the event stream for other programs'],
   ['reauth',             'Trigger re-authentication'],
+  ['whitelist',          'List who may join'],
+  ['whitelist <add|remove> <n>', 'Let a player join, or no longer'],
 ];
 
 /** The first words `/proxal` understands, for tab completion. */
