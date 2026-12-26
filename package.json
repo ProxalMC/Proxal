@@ -1,6 +1,6 @@
 {
   "name": "proxal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A Minecraft proxy for 1.8 to 1.21.4 with plugins",
   "license": "GPL-3.0-only",
