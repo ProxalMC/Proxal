@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { ProxalConfig, DEFAULT_CONFIG } from '../types/config';
+import type { WhitelistEntry } from '../core/Whitelist';
 import { DATA_DIR } from '../constants';
 
 export class ConfigManager {
@@ -71,6 +72,29 @@ export class ConfigManager {
     fs.rmSync(tmp, { force: true });
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
     fs.renameSync(tmp, target);
+  }
+
+  /** Apart from config.json, which falls back to defaults: a file that cannot be read must not let everybody in. */
+  loadWhitelist(): WhitelistEntry[] {
+    const file = this.getWhitelistPath();
+    if (!fs.existsSync(file)) return [];
+    let list: unknown;
+    try {
+      list = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (err) {
+      throw new Error(`${file} could not be read (${(err as Error).message}). Fix it, or delete it to let the next player who joins start a new one`);
+    }
+    const valid = Array.isArray(list) && list.every(entry => typeof entry?.name === 'string' && ['string', 'undefined'].includes(typeof entry.uuid));
+    if (!valid) throw new Error(`${file} has to be a list like [{ "name": "Steve" }]`);
+    return list as WhitelistEntry[];
+  }
+
+  saveWhitelist(list: WhitelistEntry[]): void {
+    this.writeJson(this.getWhitelistPath(), list);
+  }
+
+  private getWhitelistPath(): string {
+    return path.join(this.proxalDir, 'whitelist.json');
   }
 
   loadPluginConfig(name: string): Record<string, unknown> {

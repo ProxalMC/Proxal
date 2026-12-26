@@ -40,7 +40,7 @@ describe('ProxyCore.spawnAuthWorld', () => {
       const auth = new AuthManager(config, tmpDir);
       const { Logger } = await import('../src/utils/Logger');
       const logger = new Logger(tmpDir);
-      const proxy = new ProxyCore(config, bus, tracker, auth, tmpDir, logger);
+      const proxy = new ProxyCore(config, bus, tracker, auth, tmpDir, logger, { admit: () => true });
 
       const client = makeDownstream();
       // Inject downstream
@@ -100,7 +100,7 @@ describe('ProxyCore.triggerReauth', () => {
       const auth = new AuthManager(config, tmpDir);
       const { Logger } = await import('../src/utils/Logger');
       const logger = new Logger(tmpDir);
-      const proxy = new ProxyCore(config, bus, tracker, auth, tmpDir, logger);
+      const proxy = new ProxyCore(config, bus, tracker, auth, tmpDir, logger, { admit: () => true });
 
       const client = makeDownstream();
       (proxy as unknown as Record<string, unknown>)['downstream'] = client;
@@ -143,7 +143,7 @@ describe('ProxyCore.triggerReauth', () => {
       const auth = new AuthManager(config, tmpDir);
       const { Logger } = await import('../src/utils/Logger');
       const logger = new Logger(tmpDir);
-      const proxy = new ProxyCore(config, bus, tracker, auth, tmpDir, logger);
+      const proxy = new ProxyCore(config, bus, tracker, auth, tmpDir, logger, { admit: () => true });
 
       (proxy as unknown as Record<string, unknown>)['currentUsername'] = 'Ghost';
 

@@ -21,6 +21,7 @@ import { ServerSwitcher } from './ServerSwitcher';
 import { TabNames } from './TabNames';
 import { UpdateCheck } from './UpdateCheck';
 import { WebRoutes } from './WebRoutes';
+import { Whitelist } from './Whitelist';
 
 /** `position` of a chat packet that is not chat. */
 const ACTION_BAR = 2;
@@ -61,7 +62,9 @@ export function createCore(options: CoreOptions) {
   const bus = new PacketBus(config.unsafeMode, msg => log.error(msg));
   const tracker = new GameStateTracker();
   tracker.subscribe(bus);
-  const proxy = new ProxyCore(config, bus, tracker, new AuthManager(config, dataDir), dataDir, log);
+  const mojang = new Mojang();
+  const whitelist = new Whitelist(config, configManager, mojang, log);
+  const proxy = new ProxyCore(config, bus, tracker, new AuthManager(config, dataDir), dataDir, log, whitelist);
   const favicon = config.favicon ? configManager.loadFavicon(config.favicon) : null;
   if (favicon) proxy.setFavicon(favicon);
 
@@ -91,7 +94,7 @@ export function createCore(options: CoreOptions) {
   const web = new WebRoutes(dashboard.serve);
   const plugins: PluginManager = new PluginManager({
     bus, proxy, tracker, actionbar, web, config, configManager, log,
-    mojang: new Mojang(),
+    mojang,
     tabNames: new TabNames({ bus, tabList: () => tracker.state.tabList, sendToClient: (name, data) => proxy.sendToClient(name, data) }),
     menu: {
       show: components => commands.showMenu(components),
@@ -109,6 +112,12 @@ export function createCore(options: CoreOptions) {
   ]);
   dashboard.plugins = plugins;
   tracker.onBlockUpdate(update => plugins.tell('blockUpdate', update));
+  // Not right at the login: a Microsoft sign-in may come first, and end that connection.
+  bus.on('s2c', 'position', () => {
+    if (!whitelist.claimed) return;
+    whitelist.claimed = false;
+    commands.sendChat('§aYou are the first to join, so only you are on the whitelist now. §7Let others in with §f/proxal whitelist add <name>§7.');
+  }, 0, { readOnly: true });
   bus.on('s2c', 'login', () => plugins.joined(), 0, { readOnly: true });
 
   // Chat in both directions, flattened to §-codes, for the page and the event stream. Last of
@@ -154,7 +163,7 @@ export function createCore(options: CoreOptions) {
   });
 
   const switcher = new ServerSwitcher(config, configManager, proxy, tracker);
-  const commands: CommandHandler = new CommandHandler(config, bus, proxy, switcher, plugins, broadcaster, dashboard);
+  const commands: CommandHandler = new CommandHandler(config, bus, proxy, switcher, plugins, broadcaster, whitelist, dashboard);
 
   return {
     config, configManager, log, bus, tracker, proxy, broadcaster, dashboard, actionbar, web, plugins, switcher, commands,
