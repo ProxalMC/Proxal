@@ -661,7 +661,7 @@ export class PluginManager {
       try {
         return [key, checkValue(field, value)] as const;
       } catch (err) {
-        throw new Error(`${field.label} ${messageOf(err)}`);
+        throw new Error(`${field.label} ${messageOf(err)}`, { cause: err });
       }
     });
     const values = this.settingsOf(entry);

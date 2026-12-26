@@ -112,7 +112,7 @@ export class AnticheatEngine {
         ...extra,
       };
 
-      let delta = 0;
+      let delta: number;
       try {
         delta = check.run(ctx);
       } catch (err) {
