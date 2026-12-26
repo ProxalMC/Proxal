@@ -30,5 +30,6 @@ bin/
 !/plugins/icons/
 !/plugins/namehistory/
 !/plugins/party/
+!/plugins/quickbuy/
 !/plugins/spotify/
 !/plugins/tnttag/

@@ -37,6 +37,8 @@ export interface BedwarsService {
   idle(): Promise<void>;
   /** Prints the detailed stats of a player. */
   showStats(username: string): Promise<void>;
+  /** What Hypixel's API says about an account, asked with the player's key. Null when it has never seen it. */
+  hypixelPlayer(uuid: string): Promise<Record<string, unknown> | null>;
 }
 
 export interface BedwarsConfig {

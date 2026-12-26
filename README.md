@@ -140,6 +140,7 @@ Use in-game chat commands (type them in Minecraft chat):
 | Aliases | Short commands of your own | all | everywhere | |
 | Chat filter | Hides lines with a text you choose | all | everywhere | |
 | BedWars queues | `/solos`, `/2s` and the like | 1.8 | Hypixel | |
+| [Quick Buy](#quick-buy) | Copies the shop layout of any player, with your clicks | 1.8 | Hypixel | |
 | TNT Tag | Fuse timer while you are it | 1.8 | Hypixel | |
 
 Some servers do not allow every one of these. What you switch on is up to you.
@@ -228,6 +229,8 @@ then offers `[Show N hidden messages]` to replay what was held (up to 200 lines)
 | `/proxal bw clearcache` | Drop every cached stat lookup |
 | `/proxal bw private [on\|off\|auto]` | Show or pin whether this counts as a private game |
 | `/proxal bw debug on\|off` | Log every chat line BedWars sees, for troubleshooting |
+| `/proxal shop <player>` | Show a player's Quick Buy and hotbar, with a button to copy them |
+| `/proxal shop` | Stop copying |
 | `/proxal bl` | Open the blacklist menu |
 | `/proxal bl config [general\|alerts\|badges\|party]` | Open the blacklist menu, or one section of it |
 | `/proxal bl on\|off` | Toggle blacklist checks |
@@ -443,6 +446,20 @@ Alerts, `/proxal bl check` and party forwarding work without the BedWars plugin.
 lobby chat checks need it switched on, because it is what knows whether a game is running. If
 you only want the badges, keep it on and turn its own settings off. Tag writes are deliberately not implemented — use the Urchin bot or
 Seraph's Discord for that; the proxy only ever reads.
+
+---
+
+## Quick Buy
+
+`/proxal shop <player>` shows how somebody has set up their BedWars shop: the 21 slots of Quick Buy
+and the hotbar. It uses the Hypixel API key of the BedWars plugin, which has to be on.
+
+`[Copy]` then leads you through the menus in the BedWars lobby (Game Settings, then Edit Quick Buy
+and Hotbar Manager). An emerald block marks what to click on next, and what is already right is
+left out. Slots that the other player leaves empty in Quick Buy stay the way you have them.
+
+Proxal never clicks for you, since Hypixel does not want macros. The marks are only on your screen:
+your clicks reach the server as if they were not there.
 
 ---
 
