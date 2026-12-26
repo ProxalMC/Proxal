@@ -104,6 +104,8 @@ export class ProxyRig {
   port = 0;
   /** Of the servers and the players. */
   version = '1.8.9';
+  /** What the players say about themselves, where there is a configuration phase. */
+  settings: Packet = {};
   private servers: FakeServer[] = [];
   private players: Player[] = [];
 
@@ -145,7 +147,7 @@ export class ProxyRig {
 
   join(username = 'Tester', port = this.port): Player {
     const player = realCreateClient({
-      host: '127.0.0.1', port, version: this.version, username, auth: 'offline', hideErrors: true,
+      host: '127.0.0.1', port, version: this.version, username, auth: 'offline', hideErrors: true, clientSettings: this.settings,
     }) as Player;
     player.got = [];
     player.kickedWith = null;

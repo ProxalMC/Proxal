@@ -16,9 +16,9 @@ const settings: Packet = {
 it('passes the world of the server on, and tells every server what the client said about itself', async () => {
   rig.version = '1.21.4';
   const { a, b } = await rig.start();
+  // Sent the way the game does it, right after the login.
+  rig.settings = settings;
   const player = rig.join();
-  // The way the game does it, right after the login.
-  player.once('success', () => player.write('settings', settings));
   await until(() => player.got.some(p => p.name === 'login'));
   const registries = player.got.filter(p => p.name === 'registry_data').map(p => p.data['id']);
   expect(registries).toContain('minecraft:dimension_type');
@@ -26,7 +26,9 @@ it('passes the world of the server on, and tells every server what the client sa
 
   await rig.switcher.switchTo('b');
   for (const server of [a!, b!]) {
-    expect(server.configured.filter(p => p.name === 'settings').map(p => p.data)).toEqual([expect.objectContaining({ locale: 'de_de', viewDistance: 12 })]);
+    // The player may repeat them on a switch, but nobody may make up others.
+    const told = server.configured.filter(p => p.name === 'settings').map(p => `${p.data['locale']} ${p.data['viewDistance']}`);
+    expect([...new Set(told)]).toEqual(['de_de 12']);
     expect(server.configured.filter(p => p.name === 'finish_configuration')).toHaveLength(1);
   }
   expect(rig.errors).toEqual([]);
