@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { PacketBus } from '../src/core/PacketBus';
 import { PartyEngine } from '../plugins/party/PartyEngine';
 import { parsePartyInvite } from '../plugins/_lib/PartyParser';
@@ -25,9 +25,9 @@ describe('parsePartyInvite', () => {
 
 describe('PartyEngine invites', () => {
   let config: PartyConfig;
-  let sendCommand: ReturnType<typeof vi.fn>;
-  let sendMessage: ReturnType<typeof vi.fn>;
-  let showStats: ReturnType<typeof vi.fn>;
+  let sendCommand: Mock<(command: string) => void>;
+  let sendMessage: Mock<(text: string) => void>;
+  let showStats: Mock<(username: string) => Promise<void>>;
   let bus: PacketBus;
   let engine: PartyEngine;
   let now: number;
@@ -48,7 +48,7 @@ describe('PartyEngine invites', () => {
       getConfig: () => config,
       sendCommand,
       sendMessage,
-      showStats: (username: string) => showStats(username) as Promise<void>,
+      showStats,
       now: () => now,
     });
     engine.subscribe(bus);

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { PartyCounter, shouldAnnounce } from '../plugins/party/PartyCounter';
 import { parseGameJoin, isGameQuit } from '../plugins/_lib/PartyParser';
 import { PartyCounterConfig } from '../plugins/party/types';
@@ -42,7 +42,7 @@ describe('shouldAnnounce', () => {
 
 describe('PartyCounter', () => {
   let config: PartyCounterConfig;
-  let sendMessage: ReturnType<typeof vi.fn>;
+  let sendMessage: Mock<(text: string) => void>;
   let counter: PartyCounter;
 
   beforeEach(() => {

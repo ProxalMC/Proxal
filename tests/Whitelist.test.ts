@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -16,12 +16,12 @@ describe('Whitelist', () => {
   let dir: string;
   let file: string;
   let auth: { offline: boolean };
-  let uuid: ReturnType<typeof vi.fn<[string], Promise<string | null>>>;
+  let uuid: Mock<(name: string) => Promise<string | null>>;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'proxal-whitelist-'));
     file = path.join(dir, 'whitelist.json');
     auth = { offline: false };
-    uuid = vi.fn<[string], Promise<string | null>>(async () => bare(OTHER));
+    uuid = vi.fn<(name: string) => Promise<string | null>>(async () => bare(OTHER));
   });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
