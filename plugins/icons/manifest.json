@@ -6,7 +6,7 @@
   "author": "Proxal",
   "apiVersion": 1,
   "dependencies": [],
-  "minecraftVersions": ["1.8"],
+  "minecraftVersions": ["*"],
   "servers": ["*"],
   "permissions": ["packets:read", "packets:modify", "client:send", "web"],
   "commands": [

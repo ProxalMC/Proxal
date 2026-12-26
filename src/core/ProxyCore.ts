@@ -46,6 +46,8 @@ function isAboutClient(name: string, data: Record<string, unknown>): boolean {
 /** What a client from 1.19 on says about its own signatures, while the server only knows those of Proxal. */
 const OWN_SIGNATURES = new Set(['chat_session_update', 'message_acknowledgement', 'chat_preview']);
 
+const PACK_PACKETS = new Set(['resource_pack_send', 'add_resource_pack', 'remove_resource_pack', 'resource_pack_receive']);
+
 type McClient = ReturnType<typeof mc.createClient> & { state: string };
 type HandshakingClient = EventEmitter & {
   protocolVersion: number;
@@ -585,7 +587,8 @@ export class ProxyCore extends EventEmitter {
         const [finish] = upstream.listeners('finish_configuration') as Array<() => void>;
         if (finish) this.finishConfiguration = finish;
         upstream.removeAllListeners('finish_configuration');
-        s2cQueue = s2cQueue.then(() => this.relayConfiguration(upstream, meta.name, whole)).catch((err: Error) => {
+        const configuring = { ...raw };
+        s2cQueue = s2cQueue.then(() => this.relayConfiguration(upstream, meta.name, configuring, whole)).catch((err: Error) => {
           this.log.error(`s2c configuration error (${meta.name}): ${err.message}`);
         });
         return;
@@ -652,7 +655,7 @@ export class ProxyCore extends EventEmitter {
     return !this.dialect.configures || (!this.reconfigure && this.upstream?.state as string === 'play');
   }
 
-  private async relayConfiguration(upstream: McClient, name: string, whole: Buffer): Promise<void> {
+  private async relayConfiguration(upstream: McClient, name: string, data: Record<string, unknown>, whole: Buffer): Promise<void> {
     if (this.upstream !== upstream) return;
     // On a switch the player can still go back. Ends like any other login that was refused.
     if (name === 'disconnect' && this.hasWorld && !this.isBridging) {
@@ -660,7 +663,7 @@ export class ProxyCore extends EventEmitter {
       return;
     }
     await this.bringClientTo('configuration');
-    if (this.upstream !== upstream) return;
+    if (this.upstream !== upstream || !await this.passesPack('s2c', name, data) || this.upstream !== upstream) return;
     this.downstream?.writeRaw(whole);
     if (name === 'finish_configuration') this.inPhase = false;
   }
@@ -734,8 +737,20 @@ export class ProxyCore extends EventEmitter {
     client.on('packet', onPacket as never);
   }
 
-  private answerConfiguration(client: McClient | ReturnType<typeof mc.createClient>, name: string, data: Record<string, unknown>, whole: Buffer): void {
+  /**
+   * Resource packs are offered and answered in both phases, so whoever follows them
+   * hears of it here as well. False when somebody blocked the packet.
+   */
+  private async passesPack(direction: 's2c' | 'c2s', name: string, data: Record<string, unknown>): Promise<boolean> {
+    if (!PACK_PACKETS.has(name)) return true;
+    const event = this.bus.createEvent(direction, name, data);
+    await this.bus.dispatch(event, false);
+    return !event.cancelled;
+  }
+
+  private async answerConfiguration(client: McClient | ReturnType<typeof mc.createClient>, name: string, data: Record<string, unknown>, whole: Buffer): Promise<void> {
     if (this.downstream !== client) return;
+    if (PACK_PACKETS.has(name) && (!await this.passesPack('c2s', name, data) || this.downstream !== client)) return;
     if (name === 'configuration_acknowledged') {
       // Not when it was Proxal that asked for it.
       this.reconfigure?.();
@@ -938,7 +953,7 @@ export class ProxyCore extends EventEmitter {
     }
   }
 
-  /** Throws when the packet does not fit the protocol. Chat, titles and leaving the tab list are as in 1.8 on every version. */
+  /** Throws when the packet does not fit the protocol. Chat, titles, resource packs and leaving the tab list are as in 1.8 on every version. */
   deliverToClient(name: string, data: Record<string, unknown>): void {
     if (!this.downstream || !this.clientPlays) return;
     writePacket(this.downstream, ...this.dialect.forClient(name, data));

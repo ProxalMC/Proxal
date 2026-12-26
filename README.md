@@ -135,7 +135,7 @@ Use in-game chat commands (type them in Minecraft chat):
 | [Anticheat](#anticheat) | Tells you who builds like a cheat | 1.8 | everywhere | `/wdr`, on Hypixel |
 | Party | Switches your chat with your party, `/accept`, announces parties in the lobby | 1.8 | Hypixel | `/chat` |
 | [Spotify](#spotify) | Shows what you listen to on the action bar | all | everywhere | `/pc`, on Hypixel |
-| [Icons](#icon-pack) | Draws icons in chat, menus and the tab list | 1.8 | everywhere | |
+| [Icons](#icon-pack) | Draws icons in chat, menus and the tab list | all | everywhere | |
 | Name history | `/proxal nh <player>` shows past names | all | everywhere | |
 | Aliases | Short commands of your own | all | everywhere | |
 | Chat filter | Hides lines with a text you choose | all | everywhere | |
@@ -499,7 +499,7 @@ How to read them:
   broken and the flame for the winstreak.
 
 Good to know: the game reloads its textures when it gets the pack, so it freezes briefly
-after joining. It holds one server pack at a time, so a server that sends its own replaces
+after joining. Before 1.20.3 it holds one server pack at a time, so a server that sends its own replaces
 Proxal's; `/proxal icons on` offers ours again. The game downloads the
 pack from Proxal over the port it is already connected to, so it works across your network
 as well. Icons are never sent to the server.

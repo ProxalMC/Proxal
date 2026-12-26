@@ -30,6 +30,9 @@ FONT = "assets/minecraft/textures/font"
 # OptiFine reads a font from here first, whichever pack has it. Without a copy, a
 # pack of the player's own that fills this folder hides the icons.
 HD_FONT = "assets/minecraft/mcpatcher/font"
+# From 1.13 on the game reads this list, and from 1.20 on it no longer looks for
+# pages by their name. It is added to the game's own, and 1.8 does not know it.
+PROVIDERS = "assets/minecraft/font/default.json"
 
 PAGE_SIZE = 256
 CELL = PAGE_SIZE // 16
@@ -79,10 +82,18 @@ def stylesheet(source: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def provider(page: int, codepoints: set[int]) -> dict[str, object]:
+    # NUL leaves a cell out, so that the game's own ideographs stay.
+    cells = [chr(c) if c in codepoints else "\0" for c in range(page << 8, (page + 1) << 8)]
+    rows = ["".join(cells[at : at + 16]) for at in range(0, 256, 16)]
+    return {"type": "bitmap", "file": f"minecraft:font/unicode_page_{page:02x}.png", "height": 8, "ascent": 7, "chars": rows}
+
+
 def main() -> None:
     source = SOURCE.read_text(encoding="utf8")
     pages: dict[int, Image.Image] = {}
-    for codepoint, rows in read_icons(source).items():
+    icons = read_icons(source)
+    for codepoint, rows in icons.items():
         page = pages.setdefault(codepoint >> 8, Image.new("RGBA", (PAGE_SIZE, PAGE_SIZE)))
         left, top = (codepoint & 0xF) * CELL, (codepoint >> 4 & 0xF) * CELL
         for y, row in enumerate(rows):
@@ -93,10 +104,13 @@ def main() -> None:
     (PACK / FONT).mkdir(parents=True, exist_ok=True)
     for number, page in pages.items():
         page.save(PACK / FONT / f"unicode_page_{number:02x}.png")
+    (PACK / PROVIDERS).parent.mkdir(parents=True, exist_ok=True)
+    fonts = {"providers": [provider(number, set(icons)) for number in pages]}
+    (PACK / PROVIDERS).write_text(json.dumps(fonts, indent=2) + "\n", encoding="utf8")
     mcmeta = {"pack": {"pack_format": 1, "description": "Proxal icons"}}
     (PACK / "pack.mcmeta").write_text(json.dumps(mcmeta, indent=2) + "\n", encoding="utf8")
 
-    files = {"pack.mcmeta": PACK / "pack.mcmeta", "icons.txt": SOURCE}
+    files = {"pack.mcmeta": PACK / "pack.mcmeta", "icons.txt": SOURCE, PROVIDERS: PACK / PROVIDERS}
     files |= {f"{d}/unicode_page_{n:02x}.png": PACK / FONT / f"unicode_page_{n:02x}.png" for d in (FONT, HD_FONT) for n in pages}
     with zipfile.ZipFile(ARCHIVE, "w") as archive:
         for name, path in files.items():

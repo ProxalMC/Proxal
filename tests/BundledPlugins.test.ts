@@ -134,7 +134,7 @@ it.each(['1.8.9', '1.12.2', '1.19.4', '1.21.4', '26.4'])('those for every versio
   const player = await rig.join();
   const { hypixel } = rig.servers;
   const active = Object.values(rig.plugins()).filter(plugin => plugin['status'] === 'active').map(plugin => plugin['id']);
-  if (version !== '1.8.9') expect(active.sort()).toEqual(['aliases', 'chatfilter', 'namehistory', 'spotify']);
+  if (version !== '1.8.9') expect(active.sort()).toEqual(['aliases', 'chatfilter', 'icons', 'namehistory', 'spotify']);
 
   hypixel.say('BUY NOW cheap ranks');
   hypixel.say('hello there');
@@ -147,6 +147,22 @@ it.each(['1.8.9', '1.12.2', '1.19.4', '1.21.4', '26.4'])('those for every versio
   typeAs(version, player, '/proxal plugins');
   await until(() => chatOf(player).includes('Chat filter'));
   expect(hypixel.chats().filter(text => String(text).startsWith('/proxal'))).toEqual([]);
+
+  // The menu has icons as soon as the game has the pack.
+  const at = { x: 0, y: 64, z: 0, yaw: 0, pitch: 0 };
+  hypixel.latest.write('position', { ...at, dx: 0, dy: 0, dz: 0, flags: version === '26.4' ? {} : 0, teleportId: 1, dismountVehicle: false });
+  await until(() => player.got.some(p => p.name === 'position'));
+  player.write('position_look', { ...at, onGround: true, flags: { onGround: true, hasHorizontalCollision: false } });
+  const offer = () => player.got.find(p => p.name === 'resource_pack_send' || p.name === 'add_resource_pack')?.data;
+  await until(() => offer() !== undefined);
+  expect((await fetch(String(offer()!['url']))).status).toBe(200);
+  const icon = /[\u3400-\u34ff]/;
+  expect(chatOf(player)).not.toMatch(icon);
+  player.write('resource_pack_receive', { uuid: offer()!['uuid'], hash: offer()!['hash'], result: 0 });
+  await until(() => rig.logged.some(line => line.includes('Icon pack loaded')));
+  typeAs(version, player, '/proxal');
+  await until(() => icon.test(JSON.stringify(player.got.filter(p => /chat/.test(p.name)).map(p => p.data), (_key, value) => (typeof value === 'bigint' ? String(value) : value))));
+  expect(rig.logged.filter(line => line.startsWith('error'))).toEqual([]);
 });
 
 it('the anticheat has its alerts in a tab of its own', async () => {
