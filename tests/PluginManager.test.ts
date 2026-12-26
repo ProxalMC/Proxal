@@ -253,7 +253,7 @@ describe('a plugin with errors', () => {
       }`);
     await rig.start(on('broken'));
     const player = await rig.join();
-    await wait(250);
+    await until(() => (rig.plugins()['broken']!['errors'] as unknown[]).length >= 4);
     rig.servers.hypixel.say('still there');
     await until(() => chatOf(player).includes('still there'));
     expect(rig.plugins()['broken']!['errors']).toHaveLength(4);

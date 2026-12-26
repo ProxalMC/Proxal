@@ -10,6 +10,7 @@ import { AuthManager } from '../auth/AuthManager';
 import { ProxyEvent } from '../types/events';
 import { Logger } from '../utils/Logger';
 import { Dialect, SUPPORTED } from './Dialect';
+import type { Whitelist } from './Whitelist';
 import { CommandSource, OutgoingThrottle, ThrottleStats } from './OutgoingThrottle';
 
 const mc = require('minecraft-protocol') as typeof import('minecraft-protocol');
@@ -33,7 +34,7 @@ const SLOW_DISPATCH_WARN_COOLDOWN_MS = 5000;
  * Offline mode takes the client's word for its name, and the name becomes a
  * folder that `/proxal reauth` deletes: ".." must never get that far.
  */
-const SAFE_USERNAME = /^[A-Za-z0-9_]{1,16}$/;
+export const SAFE_USERNAME = /^[A-Za-z0-9_]{1,16}$/;
 
 /** What a client tells about itself once, and a server it is moved to later wants to know as well. */
 function isAboutClient(name: string, data: Record<string, unknown>): boolean {
@@ -130,6 +131,7 @@ export class ProxyCore extends EventEmitter {
     authManager: AuthManager,
     proxalDir: string,
     log: Logger,
+    private whitelist: Pick<Whitelist, 'admit'>,
   ) {
     super();
     // One per plugin subscription; more than ten is no leak.
@@ -211,7 +213,7 @@ export class ProxyCore extends EventEmitter {
       fallbackVersion: new Dialect().version,
       port: this.config.listenPort,
       host: this.config.listenHost,
-      motd: this.config.motd,
+      motd: this.config.motd.replaceAll('{server}', this.config.defaultServer),
       maxPlayers: this.config.maxPlayers,
       // Would check signatures that are none of the server's, and end the connection over them.
       beforeLogin: (client: { supportFeature(name: string): boolean }) => {
@@ -291,6 +293,11 @@ export class ProxyCore extends EventEmitter {
     });
     if (this.config.auth.offline && !SAFE_USERNAME.test(username)) {
       this.kick(client, 'Invalid username');
+      return;
+    }
+    if (!this.whitelist.admit(username, (client as unknown as { uuid: string }).uuid)) {
+      this.log.warn(`${username} (${clientAddr}) is not on the whitelist and was turned away`);
+      this.kick(client, 'You are not on the whitelist');
       return;
     }
     // One session at a time. The same player coming back replaces their old

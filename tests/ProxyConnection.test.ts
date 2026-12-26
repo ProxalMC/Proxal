@@ -191,6 +191,7 @@ describe('losing and leaving servers', () => {
 
 describe('a second client', () => {
   it('is turned away under another name, leaving the first session alone', async () => {
+    rig.whitelist = [{ name: 'Tester' }, { name: 'Other' }];
     const { a } = await rig.start();
     const first = await rig.joinGame();
     const second = rig.join('Other');
@@ -203,6 +204,7 @@ describe('a second client', () => {
   });
 
   it('is not refused over a first one that never got a server', async () => {
+    rig.whitelist = [{ name: 'First' }, { name: 'Second' }];
     await rig.start();
     rig.config.servers = [];
     const first = rig.join('First');
@@ -271,4 +273,10 @@ it.each([['zero', 0], [42, 42]] as const)('shows onlineCount %s in the server li
   await rig.joinGame();
   const response = await require('minecraft-protocol').ping({ host: '127.0.0.1', port: rig.port, version: '1.8.9' });
   expect(response.players.online).toBe(shown);
+});
+
+it('says in the server list where it leads, in two lines', async () => {
+  await rig.start();
+  const response = await require('minecraft-protocol').ping({ host: '127.0.0.1', port: rig.port, version: '1.8.9' });
+  expect(response.description).toEqual({ text: '§f§lProxal\n§b→ §7a' });
 });

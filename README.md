@@ -71,9 +71,9 @@ Proxal reads `data/config.json`, and creates it the first time you change a sett
 | `listenHost` | `string` | `"0.0.0.0"` | Bind address |
 | `defaultServer` | `string` | `"hypixel"` | Server name to connect to on startup |
 | `servers` | `ServerEntry[]` | `[{name:"hypixel",...}]` | Known servers list |
-| `motd` | `string` | `"§6Proxal §7Proxy"` | Proxy MOTD (supports `§` color codes) |
+| `motd` | `string` | `"§f§lProxal\n§b→ §7{server}"` | What the server list shows. Takes `§` color codes, `\n` for the second line, and `{server}` for the name of the default server |
 | `maxPlayers` | `number` | `1` | Max players shown in server list |
-| `favicon` | `string\|null` | `null` | Path to a 64×64 `server-icon.png` |
+| `favicon` | `string\|null` | `null` | Path to a 64×64 PNG to show in the server list instead of Proxal's icon |
 | `onlineCount` | `"real"\|"zero"\|number` | `"real"` | Online count in server list ping |
 | `webSocket.enabled` | `boolean` | `false` | Enable WebSocket event stream on startup |
 | `webSocket.port` | `number` | `8080` | WebSocket server port |
@@ -96,6 +96,18 @@ Proxal reads `data/config.json`, and creates it the first time you change a sett
 | `chat.color` | `string` | `"§7"` | Color code for prefix |
 
 **Plugins** keep their settings in `data/config/<plugin>.json`. All of them are in the dashboard, with a short explanation each, so there is no need to edit these files.
+
+---
+
+## Whitelist
+
+Only players on the whitelist can join. It cannot be switched off, but there is nothing to set up: **whoever joins first is put on it**, and everybody else is turned away until you let them in with `/proxal whitelist add <name>`. Everybody on it can change it too, so only add people you trust. This also goes for an installation from before there was a whitelist. If others can reach your Proxal, join right after you start or update it.
+
+Proxal remembers the account and not just the name, so a new name changes nothing. In [offline mode](#authentication) nobody proves who they are, and the whitelist only compares names: anyone who knows yours gets in.
+
+Taking somebody off the list does not sign their browser out of the dashboard. `/proxal dashboard logout` does that, for all browsers.
+
+The list is in `data/whitelist.json`. If somebody else was faster, stop Proxal, delete that file, and start it again. If Proxal cannot read the file, it does not start.
 
 ---
 
@@ -128,6 +140,7 @@ Use in-game chat commands (type them in Minecraft chat):
 | Aliases | Short commands of your own | all | everywhere | |
 | Chat filter | Hides lines with a text you choose | all | everywhere | |
 | BedWars queues | `/solos`, `/2s` and the like | 1.8 | Hypixel | |
+| [Quick Buy](#quick-buy) | Copies the shop layout of any player, with your clicks | 1.8 | Hypixel | |
 | TNT Tag | Fuse timer while you are it | 1.8 | Hypixel | |
 
 Some servers do not allow every one of these. What you switch on is up to you.
@@ -187,6 +200,9 @@ then offers `[Show N hidden messages]` to replay what was held (up to 200 lines)
 | `/proxal ws on` | Start the WebSocket event stream |
 | `/proxal ws off` | Stop the WebSocket event stream |
 | `/proxal reauth` | Force re-authentication with Microsoft |
+| `/proxal whitelist` | List who may join |
+| `/proxal whitelist add <name>` | Let a player join |
+| `/proxal whitelist remove <name>` | No longer let them join. You cannot remove yourself |
 | `/proxal party [config general\|counter]` | Open the party menu, or one section of it |
 | `/proxal party on\|off` | Toggle chat-channel syncing with your party |
 | `/proxal party counter on\|off` | Toggle party join/leave announcements |
@@ -213,6 +229,8 @@ then offers `[Show N hidden messages]` to replay what was held (up to 200 lines)
 | `/proxal bw clearcache` | Drop every cached stat lookup |
 | `/proxal bw private [on\|off\|auto]` | Show or pin whether this counts as a private game |
 | `/proxal bw debug on\|off` | Log every chat line BedWars sees, for troubleshooting |
+| `/proxal shop <player>` | Show a player's Quick Buy and hotbar, with a button to copy them |
+| `/proxal shop` | Stop copying |
 | `/proxal bl` | Open the blacklist menu |
 | `/proxal bl config [general\|alerts\|badges\|party]` | Open the blacklist menu, or one section of it |
 | `/proxal bl on\|off` | Toggle blacklist checks |
@@ -428,6 +446,20 @@ Alerts, `/proxal bl check` and party forwarding work without the BedWars plugin.
 lobby chat checks need it switched on, because it is what knows whether a game is running. If
 you only want the badges, keep it on and turn its own settings off. Tag writes are deliberately not implemented — use the Urchin bot or
 Seraph's Discord for that; the proxy only ever reads.
+
+---
+
+## Quick Buy
+
+`/proxal shop <player>` shows how somebody has set up their BedWars shop: the 21 slots of Quick Buy
+and the hotbar. It uses the Hypixel API key of the BedWars plugin, which has to be on.
+
+`[Copy]` then leads you through the menus in the BedWars lobby (Game Settings, then Edit Quick Buy
+and Hotbar Manager). An emerald block marks what to click on next, and what is already right is
+left out. Slots that the other player leaves empty in Quick Buy stay the way you have them.
+
+Proxal never clicks for you, since Hypixel does not want macros. The marks are only on your screen:
+your clicks reach the server as if they were not there.
 
 ---
 

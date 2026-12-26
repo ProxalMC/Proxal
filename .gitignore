@@ -11,6 +11,8 @@ bin/
 /logs/
 /config.json
 /config.json.*
+/whitelist.json
+/whitelist.json.tmp
 /dashboard/token.js
 *.log
 .env
@@ -28,5 +30,6 @@ bin/
 !/plugins/icons/
 !/plugins/namehistory/
 !/plugins/party/
+!/plugins/quickbuy/
 !/plugins/spotify/
 !/plugins/tnttag/
