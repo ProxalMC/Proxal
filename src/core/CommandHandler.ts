@@ -5,16 +5,18 @@ import { commandNames, helpText } from './HelpText';
 import { MenuSession } from './MenuSession';
 import { spacer } from './MenuUi';
 import { renderPlugins, renderRoot, renderSystem } from './RootMenu';
+import type { Whitelist } from './Whitelist';
 import type { PluginManager } from '../plugin/PluginManager';
 
 /** What `/proxal` answers itself, so no plugin can have it. */
 export const CORE_COMMANDS: ReadonlySet<string> = new Set([
-  'help', 'menu', 'system', 'server', 'addserver', 'removeserver', 'plugins', 'reload', 'dashboard', 'ws', 'reauth',
+  'help', 'menu', 'system', 'server', 'addserver', 'removeserver', 'plugins', 'reload', 'dashboard', 'ws', 'reauth', 'whitelist',
 ]);
 
 export interface IProxyCoreForCmd {
   sendToClient(name: string, data: Record<string, unknown>): void;
   triggerReauth(): void;
+  getUsername?(): string | null;
   getServerName?(): string | null;
   getPlayerNames?(): string[];
   getClientEndpoint?(): string | null;
@@ -57,6 +59,7 @@ export class CommandHandler {
     serverSwitcher: IServerSwitcher,
     private plugins: Plugins,
     wsBroadcaster: IWsBroadcaster,
+    private whitelist: Pick<Whitelist, 'names' | 'add' | 'remove'>,
     private dashboard: IDashboardForCmd | null = null,
   ) {
     this.config = config;
@@ -168,6 +171,9 @@ export class CommandHandler {
         break;
       case 'reauth':
         this.handleReauth();
+        break;
+      case 'whitelist':
+        await this.handleWhitelist(args);
         break;
       default:
         await this.pluginCommand(subcommand, args);
@@ -338,6 +344,21 @@ export class CommandHandler {
       this.sendChat('§aWebSocket server stopped.');
     } else {
       this.sendChat('§cUsage: /proxal ws <on|off>');
+    }
+  }
+
+  /** `/proxal whitelist [add|remove <name>]` */
+  private async handleWhitelist([action, name]: string[]): Promise<void> {
+    if (!action) {
+      this.sendChat(`§6Whitelist: §e${this.whitelist.names().join('§7, §e')}`);
+    } else if (action === 'add' && name) {
+      await this.whitelist.add(name);
+      this.sendChat(`§a${name} is on the whitelist now.`);
+    } else if (action === 'remove' && name) {
+      this.whitelist.remove(name, this.proxyCore.getUsername?.() ?? null);
+      this.sendChat(`§a${name} is no longer on the whitelist.`);
+    } else {
+      this.sendChat('§cUsage: /proxal whitelist [add|remove <name>]');
     }
   }
 

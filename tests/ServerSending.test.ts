@@ -16,6 +16,7 @@ function build() {
     {} as never,
     '/tmp',
     new Logger('/tmp'),
+    { admit: () => true },
   );
   const upstream = new FakeClient(false);
   const internals = proxy as unknown as Record<string, unknown>;

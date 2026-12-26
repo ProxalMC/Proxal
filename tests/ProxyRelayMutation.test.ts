@@ -39,6 +39,7 @@ describe('packet relay vs. in-place mutation by minecraft-protocol', () => {
       {} as never,
       '/tmp',
       new Logger('/tmp'),
+      { admit: () => true },
     );
     upstream = new FakeClient(false);
     downstream = new FakeClient(true);
@@ -85,7 +86,7 @@ describe('slow dispatch warning', () => {
     const bus = new PacketBus(false);
     const log = new Logger('/tmp');
     log.warn = (msg: string) => { warnings.push(msg); };
-    const proxy = new ProxyCore({} as never, bus, {} as never, {} as never, '/tmp', log);
+    const proxy = new ProxyCore({} as never, bus, {} as never, {} as never, '/tmp', log, { admit: () => true });
     const internals = proxy as unknown as Record<string, unknown>;
     internals['isBridging'] = true;
     return { proxy, internals, warnings };

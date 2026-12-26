@@ -38,7 +38,7 @@ export interface BlockUpdate {
 }
 
 /** Dashes and case differ between the tab list and entity spawns. */
-function uuidKey(uuid: string): string {
+export function uuidKey(uuid: string): string {
   return uuid.toLowerCase().replace(/-/g, '');
 }
 
