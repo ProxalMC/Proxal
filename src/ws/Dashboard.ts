@@ -63,6 +63,13 @@ export interface DashboardPlugins {
   tabFile(id: string, name: string): string | null;
 }
 
+/** Plugins of others, to install from the page. */
+export interface DashboardStore {
+  list(): Promise<object[]>;
+  install(id: string, version: unknown): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
 export interface DashboardDeps {
   /** The folder with index.html. */
   dir: string;
@@ -96,6 +103,7 @@ export class Dashboard {
   private tabs = new Map<string, unknown>();
   /** Set once there are any. */
   plugins: DashboardPlugins | null = null;
+  store: DashboardStore | null = null;
   private listed = '';
   private listing: NodeJS.Immediate | null = null;
 
@@ -189,9 +197,9 @@ export class Dashboard {
 
   /** Does what a page asks for, and says how it went. */
   private async answer(ws: WebSocket, request: Record<string, unknown>): Promise<void> {
-    const { plugins } = this;
+    const { plugins, store } = this;
     const { n, id, values } = request;
-    if (!plugins || typeof id !== 'string' || !this.signedIn.has(ws)) return;
+    if (!plugins || !store || typeof id !== 'string' || !this.signedIn.has(ws)) return;
     let error: string | null = null;
     try {
       switch (request['do']) {
@@ -199,6 +207,9 @@ export class Dashboard {
         case 'settings': plugins.changeSettings(id, Object(values) as Record<string, unknown>); break;
         case 'reload': await plugins.reload(id); break;
         case 'tab': plugins.tabAction(id, values); break;
+        case 'store': ws.send(JSON.stringify({ type: 'store', plugins: await store.list() })); break;
+        case 'install': await store.install(id, values); break;
+        case 'remove': await store.remove(id); break;
         default: throw new Error('This Proxal does not know how to do that. Reload the page.');
       }
     } catch (err) {

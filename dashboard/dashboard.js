@@ -121,6 +121,7 @@ function show(tab) {
 function choose(button) {
   chosen = button.getAttribute('aria-controls');
   show(chosen);
+  if (chosen === 'store') openStore();
 }
 
 $('tabs').addEventListener('click', (e) => {
@@ -229,6 +230,8 @@ function showPlugins(plugins) {
     drawCard(card, plugin);
   });
   select(cards.has(selected) ? selected : plugins[0]?.id ?? null);
+  installed = plugins;
+  drawStore();
   updatePluginTabs(plugins);
 }
 
@@ -296,7 +299,7 @@ function drawCard(card, plugin) {
   card.drawn = drawn;
   const saved = card.body.contains(document.activeElement) ? document.activeElement.closest('form')?.dataset.part : null;
   const open = card.body.querySelector('details')?.open;
-  card.body.replaceChildren(...plugin.settings ? cardBody(card, plugin) : []);
+  card.body.replaceChildren(...plugin.settings ? cardBody(card, plugin) : [], ...plugin.fromStore ? [removal(plugin)] : []);
   if (open) card.body.querySelector('details').open = true;
   if (saved) card.body.querySelector(`form[data-part="${saved}"] [type="submit"]`)?.focus();
 }
@@ -460,7 +463,7 @@ function tableField({ label, value, columns }, note) {
   };
 }
 
-function facts(plugin) {
+function factList(plugin) {
   const list = element('dl', 'plugin-facts');
   const add = (name, ...values) => {
     if (!values.length) return;
@@ -477,14 +480,138 @@ function facts(plugin) {
   add('May', ...plugin.permissions);
   add('Commands', ...plugin.commands.map(({ name, aliases, description }) =>
     `${[name, ...aliases].map((n) => (n.startsWith('/') ? n : '/proxal ' + n)).join(', ')} — ${description}`));
+  return list;
+}
+
+function facts(plugin) {
   const box = element('details');
   const problem = element('p', 'wrong');
-  box.append(element('summary', '', 'Details'), list, button('Reload plugin', async (el) => {
+  box.append(element('summary', '', 'Details'), factList(plugin), button('Reload plugin', async (el) => {
     el.disabled = true;
     problem.textContent = await ask({ do: 'reload', id: plugin.id }) ?? '';
     el.disabled = false;
   }), problem);
   return box;
+}
+
+/** Takes a plugin from the store away again. */
+function removal(plugin) {
+  const box = element('div', 'plugin-end');
+  const problem = element('p', 'wrong');
+  problem.setAttribute('role', 'alert');
+  box.append(button('Remove plugin', async (el) => {
+    el.disabled = true;
+    problem.textContent = await ask({ do: 'remove', id: plugin.id }) ?? '';
+    el.disabled = false;
+  }), element('small', 'soft', 'Its settings stay, in case you install it again.'), problem);
+  return box;
+}
+
+/* ---------- store ---------- */
+
+const SUBMIT = 'https://github.com/ProxalMC/community-plugins#submitting-yours';
+/** The plugins in the store, or null before it was opened. */
+let store = null;
+let storeProblem = '';
+/** The plugins that are here, as they were last told. */
+let installed = [];
+/** The ones being installed, and what went wrong with others, both by id. */
+const installing = new Set();
+const storeErrors = new Map();
+
+async function openStore() {
+  storeProblem = '';
+  storeErrors.clear();
+  drawStore();
+  storeProblem = await ask({ do: 'store', id: '' }) ?? '';
+  drawStore();
+}
+
+function link(text, href) {
+  const el = element('a', '', text);
+  el.href = href;
+  el.target = '_blank';
+  el.rel = 'noreferrer';
+  return el;
+}
+
+function drawStore() {
+  const root = $('store');
+  const focused = root.contains(document.activeElement) ? document.activeElement.closest('section')?.dataset.id : null;
+  const open = new Set([...root.querySelectorAll('details[open]')].map((el) => el.closest('section').dataset.id));
+  const parts = [element('p', 'soft', 'Plugins run inside Proxal and can do whatever it can, also with your account. Everything here was checked and read by a person before it got in. That is no guarantee.')];
+  if (storeProblem) {
+    const problem = element('p', 'wrong', sentence(storeProblem));
+    problem.setAttribute('role', 'alert');
+    parts.push(problem, button('Try again', openStore));
+  } else if (!store) parts.push(element('p', '', 'Loading the store.'));
+  if (store) {
+    const gone = installed.filter((mine) => mine.fromStore && !store.some(({ id }) => id === mine.id));
+    parts.push(...gone.map(({ name }) => element('p', 'WARN', `${name} is no longer in the store. Something may be wrong with it.`)));
+    if (!store.length) {
+      const empty = element('p', '', 'No plugins yet. ');
+      empty.append(link('Submit the first one', SUBMIT));
+      parts.push(empty);
+    }
+    parts.push(...store.map(storeItem));
+  }
+  root.replaceChildren(...parts);
+  for (const section of root.querySelectorAll('section')) {
+    section.querySelector('details')?.toggleAttribute('open', open.has(section.dataset.id));
+    if (focused === section.dataset.id) (section.querySelector('button:enabled') ?? section).focus();
+  }
+}
+
+function storeItem(plugin) {
+  const { id, name, version, problem } = plugin;
+  const mine = installed.find((other) => other.id === id);
+  const root = element('section', 'plugin');
+  const head = element('div', 'plugin-head');
+  const about = element('div', 'plugin-about');
+  const author = element('p', 'soft', plugin.author ? `${version} by ${plugin.author}. ` : '');
+  root.dataset.id = id;
+  root.tabIndex = -1;
+  author.append(link('Read the code', plugin.code));
+  about.append(element('h3', '', name), author);
+  head.append(about);
+  root.append(head);
+  if (problem) {
+    about.append(element('p', 'WARN', sentence(problem)));
+    return root;
+  }
+
+  about.append(element('p', '', plugin.description), element('p', 'soft', `May: ${plugin.permissions.join(', ') || 'nothing special'}`));
+  const isNew = mine && mine.version !== version;
+  const added = isNew ? plugin.permissions.filter((permission) => !mine.permissions?.includes(permission)) : [];
+  if (mine?.fromStore && added.length) about.append(element('p', 'WARN', `New in this version: ${added.join(', ')}`));
+  if (mine?.fromStore && mine.status === 'broken' && mine.reason) about.append(element('p', 'WARN', sentence(mine.reason)));
+  else if (mine?.fromStore && !mine.enabled) about.append(element('p', 'soft', 'Switch it on under Plugins.'));
+  if (storeErrors.has(id)) {
+    const error = element('p', 'wrong', sentence(storeErrors.get(id)));
+    error.setAttribute('role', 'alert');
+    about.append(error);
+  }
+
+  if (mine && !mine.fromStore) head.append(element('span', 'soft', mine.bundled ? 'Comes with Proxal' : 'You have your own'));
+  else if (mine && !isNew) head.append(element('span', 'status', 'Installed'));
+  else {
+    const install = button(installing.has(id) ? 'Installing' : mine ? `Update to ${version}` : 'Install', async () => {
+      installing.add(id);
+      storeErrors.delete(id);
+      drawStore();
+      const error = await ask({ do: 'install', id, values: version });
+      installing.delete(id);
+      if (error) storeErrors.set(id, error);
+      drawStore();
+    });
+    install.setAttribute('aria-label', `${install.textContent}: ${name}`);
+    install.disabled = installing.has(id);
+    head.append(install);
+  }
+  const details = element('details');
+  details.append(element('summary', '', 'Details'), factList({ ...plugin, permissions: [] }));
+  root.append(details);
+  return root;
 }
 
 /* ---------- events ---------- */
@@ -509,6 +636,9 @@ function handle(event) {
     case 'plugins':
       icons = event.icons;
       showPlugins(event.plugins);
+      break;
+    case 'store':
+      store = event.plugins;
       break;
     case 'tab':
       tabData[event.id] = event.data;

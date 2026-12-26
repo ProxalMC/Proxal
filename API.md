@@ -8,6 +8,8 @@ The exact signatures, with a comment on each, are in [src/plugin/api.ts](src/plu
 
 Copy `examples/hello-plugin` into `data/plugins/` and restart Proxal, or switch it on right away: Proxal notices new folders by itself. Then turn on **Hello** in the dashboard, or type `/proxal hello on`. Whenever you save a file, the plugin is reloaded.
 
+Once it is done, submit it to [community-plugins](https://github.com/ProxalMC/community-plugins#submitting-yours), and everybody can install it from the store in the dashboard.
+
 ```
 hello-plugin/
   manifest.json         required
