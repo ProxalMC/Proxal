@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import type { Core } from '../../src/core/Core';
 import { toLegacyText } from '../../src/core/ChatText';
-import { FakeServer, Player, freePort, components, loginOf, until, wait } from './proxy';
+import { FakeServer, Player, freePort, components, loginOf, until, wait, createPlayer } from './proxy';
 
 // Everything runs from one copy of the sources, the way plugins get to see it.
 require('tsx/cjs');
@@ -82,7 +82,7 @@ export class CoreRig {
   }
 
   async join(username = 'Tester'): Promise<Player> {
-    const player = realCreateClient({ host: '127.0.0.1', port: this.port, version: this.version, username, auth: 'offline', hideErrors: true }) as Player;
+    const player = createPlayer({ host: '127.0.0.1', port: this.port, version: this.version, username, auth: 'offline', hideErrors: true });
     player.got = [];
     player.on('packet', (data: Record<string, unknown>, meta: { name: string }) => player.got.push({ name: meta.name, data }));
     player.on('error', () => {});

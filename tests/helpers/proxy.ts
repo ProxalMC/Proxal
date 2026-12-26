@@ -3,9 +3,11 @@ import * as fs from 'fs';
 import * as net from 'net';
 import * as os from 'os';
 import * as path from 'path';
+import { randomUUID } from 'crypto';
 import { AuthManager } from '../../src/auth/AuthManager';
 import { toJson } from '../../src/core/ChatNbt';
 import { GameStateTracker } from '../../src/core/GameStateTracker';
+import { COMPRESSION, KEY_EXCHANGE_SINCE, acceptWithKeys, logInWithKeys } from '../../src/core/KeyExchange';
 import { PacketBus } from '../../src/core/PacketBus';
 import { ProxyCore } from '../../src/core/ProxyCore';
 import { Whitelist, WhitelistEntry } from '../../src/core/Whitelist';
@@ -33,7 +35,7 @@ export const LOGIN = {
 /** What a server of that version says to a player it lets in. */
 export function loginOf(version: string): Packet {
   const { loginPacket } = require('minecraft-data')(version) as { loginPacket?: Packet };
-  return { ...LOGIN, hashedSeed: [0, 0], viewDistance: 8, enableRespawnScreen: true, ...loginPacket, entityId: 77 };
+  return { ...LOGIN, hashedSeed: [0, 0], viewDistance: 8, enableRespawnScreen: true, onlineMode: false, ...loginPacket, entityId: 77 };
 }
 
 export const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -45,6 +47,13 @@ export async function freePort(): Promise<number> {
   const free = await new Promise<boolean>(resolve => s.on('error', () => resolve(false)).listen(port, '127.0.0.1', () => resolve(true)));
   await new Promise(resolve => s.close(resolve));
   return free ? port : freePort();
+}
+
+/** A client of minecraft-protocol, with what it lacks for the latest versions. */
+export function createPlayer(options: { version: string } & Packet, account = {}): Player {
+  const player = realCreateClient(options) as Player;
+  if (require('minecraft-data')(options.version).version.version >= KEY_EXCHANGE_SINCE) logInWithKeys(player as never, account);
+  return player;
 }
 
 /** A Minecraft server on loopback that remembers what it was sent. */
@@ -59,7 +68,14 @@ export class FakeServer {
     this.server = mc.createServer({
       'online-mode': false, version, host: '127.0.0.1', port, keepAlive: false, hideErrors: true, errorHandler() {},
     });
-    const configures = require('minecraft-data')(version).supportFeature('hasConfigurationState') as boolean;
+    const data = require('minecraft-data')(version);
+    const configures = data.supportFeature('hasConfigurationState') as boolean;
+    // What minecraft-protocol lacks for the latest versions, see ProxyCore.
+    this.server.on('connection', (client: Peer) => {
+      const { write } = client;
+      client.write = (name, fields) => write.call(client, name, name === 'success' ? { ...fields, sessionId: randomUUID(), options: COMPRESSION } : fields);
+      if (data.version.version >= KEY_EXCHANGE_SINCE) acceptWithKeys(client as never, this.server as never, () => false, (err) => { throw err; });
+    });
     this.server.on('login', (client: Peer) => {
       client.on('error', () => {});
       if (configures) client.on('packet', (data: Packet, meta: { name: string; state: string }) => { if (meta.state === 'configuration') this.configured.push({ name: meta.name, data }); });
@@ -81,7 +97,7 @@ export class FakeServer {
     const content = JSON.stringify({ text });
     if (require('minecraft-data')(this.version).supportFeature('chatPacketsUseNbtComponents')) {
       to.write('system_chat', { content: { type: 'compound', value: { text: { type: 'string', value: text } } }, isActionBar: false });
-    } else if (/^1\.(19|2)/.test(this.version)) to.write('system_chat', { content, type: 1, isActionBar: false });
+    } else if (require('minecraft-data')(this.version).isNewerOrEqualTo('1.19')) to.write('system_chat', { content, type: 1, isActionBar: false });
     else to.write('chat', { message: content, position: 0, sender: '00000000-0000-0000-0000-000000000000' });
   }
   close(): void { this.server.close(); }
@@ -109,6 +125,8 @@ export class ProxyRig {
   version = '1.8.9';
   /** What the players say about themselves, where there is a configuration phase. */
   settings: Packet = {};
+  /** How the players are signed in, from 26.4 on. */
+  account: { haveCredentials?: boolean; accessToken?: string } = {};
   private servers: FakeServer[] = [];
   private players: Player[] = [];
 
@@ -150,9 +168,9 @@ export class ProxyRig {
   }
 
   join(username = 'Tester', port = this.port): Player {
-    const player = realCreateClient({
+    const player = createPlayer({
       host: '127.0.0.1', port, version: this.version, username, auth: 'offline', hideErrors: true, clientSettings: this.settings,
-    }) as Player;
+    }, this.account);
     player.got = [];
     player.kickedWith = null;
     player.on('packet', (data: Packet, meta: { name: string }) => player.got.push({ name: meta.name, data }));

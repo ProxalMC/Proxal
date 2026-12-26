@@ -126,7 +126,7 @@ describe('BedWars and the blacklist', () => {
 });
 
 // The first and the last version, and those where chat is another packet, or another format.
-it.each(['1.8.9', '1.12.2', '1.19.4', '1.21.4'])('those for every version work on %s, and the others stay out', async (version) => {
+it.each(['1.8.9', '1.12.2', '1.19.4', '1.21.4', '26.4'])('those for every version work on %s, and the others stay out', async (version) => {
   rig.version = version;
   await rig.start({
     aliases: [{ name: 'hub', command: '/lobby' }], chat: { prefix: '[Proxal]', color: '§7', filters: ['BUY NOW'] }, spotify: { enabled: true },

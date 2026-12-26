@@ -1,13 +1,13 @@
 <img src="logo/proxal-logo.png" alt="Proxal" width="420">
 
-Proxal is a Minecraft proxy written in TypeScript, for 1.8 to 1.21.4. It sits between your Minecraft client and any server. On its own it only connects you, passes everything on, and lets you switch servers without relaunching. Everything else is a [plugin](#plugins) that you turn on and off in the [dashboard](#dashboard) while you play.
+Proxal is a Minecraft proxy written in TypeScript, for 1.8 to 26.4. It sits between your Minecraft client and any server. On its own it only connects you, passes everything on, and lets you switch servers without relaunching. Everything else is a [plugin](#plugins) that you turn on and off in the [dashboard](#dashboard) while you play.
 
 ---
 
 ## Requirements
 
 - **Docker** with Compose v2.24 or newer, on a 64-bit computer (`x86_64` or `aarch64`, so a Raspberry Pi needs a 64-bit system)
-- A **Minecraft client from 1.8 to 1.21.4** (vanilla or any mod loader). Proxal does not translate between versions, so the server has to accept yours
+- A **Minecraft client from 1.8 to 26.4** (vanilla or any mod loader). Proxal does not translate between versions, so the server has to accept yours
 - A **Microsoft account** for online mode (or [offline mode](#authentication) for offline-mode servers)
 
 ---

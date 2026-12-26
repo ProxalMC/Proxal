@@ -3,10 +3,12 @@ import { Player, ProxyRig, texts, until, wait } from './proxy';
 
 const minecraftData = require('minecraft-data');
 
+const since = (version: string, first: string): boolean => minecraftData(version).isNewerOrEqualTo(first);
+
 /** The way a client of that version sends what was typed. */
 export function typeAs(version: string, player: Player, text: string): void {
-  const signature = { timestamp: BigInt(Date.now()), salt: 1n, signedPreview: false, previousMessages: [], acknowledged: Buffer.alloc(3), offset: 0, messageCount: 0 };
-  if (!/^1\.(19|2)/.test(version)) player.write('chat', { message: text });
+  const signature = { timestamp: BigInt(Date.now()), salt: 1n, signedPreview: false, previousMessages: [], acknowledged: Buffer.alloc(3), offset: 0, messageCount: 0, checksum: 0 };
+  if (!since(version, '1.19')) player.write('chat', { message: text });
   else if (text.startsWith('/')) player.write('chat_command', { command: text.slice(1), argumentSignatures: [], ...signature });
   else player.write('chat_message', { message: text, signature: version === '1.19' || version === '1.19.2' ? Buffer.alloc(0) : undefined, ...signature });
 }
@@ -80,7 +82,7 @@ export function playsOn(versions: string[], current: () => ProxyRig): void {
       const player = await rig.joinGame();
       expect(player.got.filter(p => p.name === 'respawn')).toHaveLength(0);
       const uuid = '11111111-2222-3333-4444-555555555555';
-      const modern = /^1\.(19\.[34]|2)/.test(version);
+      const modern = since(version, '1.19.3');
       const configures = minecraftData(version).supportFeature('hasConfigurationState');
       a!.latest.write('player_info', modern
         ? { action: { add_player: true, update_latency: true }, data: [{ uuid, player: { name: 'Steve', properties: [] }, latency: 7 }] }
@@ -95,7 +97,7 @@ export function playsOn(versions: string[], current: () => ProxyRig): void {
       b!.say('arrived');
       await until(() => texts(player).includes('arrived'));
       const names = player.got.map(p => p.name).filter(name => ['login', 'respawn', 'player_remove', 'boss_bar', 'start_configuration', 'finish_configuration'].includes(name));
-      const respawns = configures ? [] : version === '1.8.9' || !/^1\.(1[6-9]|2)/.test(version) ? ['respawn', 'respawn'] : ['respawn'];
+      const respawns = configures ? [] : !since(version, '1.16') ? ['respawn', 'respawn'] : ['respawn'];
       expect(names).toEqual(version === '1.8.9'
         ? ['login', ...respawns, 'login']
         : [

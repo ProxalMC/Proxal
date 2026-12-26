@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 afterEach(() => rig.stop());
 
-it.each(['1.8.9', '1.21.4'])('does what it says on %s', async (version) => {
+it.each(['1.8.9', '1.21.4', '26.4'])('does what it says on %s', async (version) => {
   rig.version = version;
   const { plugins, dashboard } = await rig.start({});
   expect(rig.plugins()['hello-plugin']).toMatchObject({ bundled: false, status: 'off', reason: null });
