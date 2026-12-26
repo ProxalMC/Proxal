@@ -26,6 +26,7 @@ it('/accept takes the last invite once, or that of a player', async () => {
   expect(chatOf(player)).toContain('No party invite to accept');
 
   rig.servers.hypixel.say('[MVP+] Alice has invited you to join their party!');
+  await until(() => chatOf(player).includes('Alice has invited you'));
   expect(await type('/ACCEPT')).toEqual(['/party accept Alice']);
   expect(await type('/accept')).toEqual([]);
   expect(await type('/accept Bob')).toEqual(['/party accept Bob']);

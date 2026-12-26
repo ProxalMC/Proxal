@@ -557,6 +557,9 @@ export class ProxyCore extends EventEmitter {
       if (state !== 'configuration') return;
       this.keepInLine(upstream);
       for (const [name, data] of this.aboutClient) upstream.write(name, data);
+      // Right after this minecraft-protocol sends settings it made up, which would replace the player's own.
+      const { write } = upstream;
+      upstream.write = (name, data) => { if (name !== 'settings') write(name, data); };
     });
 
     // s2c: upstream → downstream (serialized to preserve packet order)
@@ -802,7 +805,7 @@ export class ProxyCore extends EventEmitter {
     this.keepInLine(upstream);
     // It also checks what the others signed, which is up to the client, and throws
     // while it does. Without the keys of anybody there is nothing to check.
-    Object.defineProperty(upstream, '_players', { get: () => ({}), set() {} });
+    upstream.removeAllListeners('player_info');
     upstream.removeAllListeners('hide_message');
   }
 
