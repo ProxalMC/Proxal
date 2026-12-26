@@ -148,6 +148,14 @@ it('installs only the version that was shown, and one at a time', async () => {
   await first;
 });
 
+it('does not install what was taken out while the page was open', async () => {
+  await store.list();
+  github.files = {};
+  later();
+  await expect(store.install('far', '1.0.0')).rejects.toThrow('There is no far');
+  expect(fs.readdirSync(rig.own)).toEqual(['own']);
+});
+
 it('says what a plugin still needs, and is fine once that is there', async () => {
   github.plugin('more', { dependencies: ['far'] }, says('more'));
   await store.list();

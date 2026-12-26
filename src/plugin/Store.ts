@@ -34,7 +34,8 @@ export class Store {
   /** Also updates. `version` is the one the player saw, along with what it may do. */
   install(id: string, version: unknown): Promise<void> {
     return this.alone(id, async () => {
-      if (!this.listing) await this.list();
+      // Not from a page that was open for hours: the plugin may have been taken out since, for a reason.
+      await this.list();
       const { commit, files, plugins } = this.listing!;
       const plugin = plugins.find(other => other.id === id);
       if (!plugin) throw new Error(`There is no ${id} in the store`);

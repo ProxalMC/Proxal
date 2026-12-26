@@ -154,7 +154,7 @@ export class PluginManager {
   }
 
   private addBroken(file: string, problem: string): void {
-    this.entries.set(file, { ...blank(file, file, false), problem });
+    this.entries.set(file, { ...blank(file, file, false), fromStore: false, problem });
   }
 
   /** Reads what a plugin says about itself. None of its code runs here. */
