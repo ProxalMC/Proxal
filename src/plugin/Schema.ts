@@ -43,7 +43,7 @@ export function parseSchema(raw: unknown): SettingField[] {
     try {
       checkValue(field, field.default);
     } catch (err) {
-      throw new Error(`config.schema.json: the default of ${key} ${(err as Error).message}`);
+      throw new Error(`config.schema.json: the default of ${key} ${(err as Error).message}`, { cause: err });
     }
   }
   return raw as SettingField[];
