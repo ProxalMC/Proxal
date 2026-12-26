@@ -210,29 +210,50 @@ const STATUS = {
 };
 /** By plugin id: its elements, and whether there is something in them nobody saved yet. */
 const cards = new Map();
+/** The plugin whose card is shown beside the list. */
+let selected = null;
 
 function showPlugins(plugins) {
   for (const [id, card] of cards) {
     if (plugins.some((plugin) => plugin.id === id)) continue;
+    card.item.remove();
     card.root.remove();
     cards.delete(id);
   }
-  for (const plugin of plugins) {
+  const list = $('plugins-list');
+  plugins.forEach((plugin, i) => {
     let card = cards.get(plugin.id);
-    if (!card) cards.set(plugin.id, card = newCard());
-    $('plugins').append(card.root);
+    if (!card) cards.set(plugin.id, card = newCard(plugin.id));
+    // Moving one that is in its place already would take the focus from it.
+    if (list.children[i] !== card.item) list.insertBefore(card.item, list.children[i] ?? null);
     drawCard(card, plugin);
-  }
+  });
+  select(cards.has(selected) ? selected : plugins[0]?.id ?? null);
   updatePluginTabs(plugins);
 }
 
-function newCard() {
+function select(id) {
+  selected = id;
+  for (const [other, card] of cards) {
+    card.root.hidden = other !== id;
+    card.item.setAttribute('aria-current', String(other === id));
+  }
+}
+
+function newCard(id) {
   const root = element('section', 'plugin');
   const head = element('div', 'plugin-head');
+  const alerts = element('div', 'plugin-alerts');
   const body = element('div', 'plugin-body');
-  body.hidden = true;
-  root.append(head, body);
-  return { root, head, body, dirty: false, drawn: '' };
+  const item = button('', () => {
+    select(id);
+    $('plugins-detail').scrollTop = 0;
+    // On a phone it is below the list.
+    root.scrollIntoView({ block: 'nearest' });
+  }, 'button plugin-item');
+  root.append(head, alerts, body);
+  $('plugins-detail').append(root);
+  return { item, root, head, alerts, body, dirty: false, drawn: '' };
 }
 
 function button(text, onClick, className = 'button') {
@@ -243,7 +264,7 @@ function button(text, onClick, className = 'button') {
 }
 
 function drawCard(card, plugin) {
-  const focused = card.head.contains(document.activeElement) ? document.activeElement.dataset.part : null;
+  const focused = card.head.contains(document.activeElement);
   const [word, className] = STATUS[plugin.status];
   const toggle = button(plugin.enabled ? 'On' : 'Off', async (el) => {
     el.disabled = true;
@@ -253,7 +274,6 @@ function drawCard(card, plugin) {
   toggle.setAttribute('role', 'switch');
   toggle.setAttribute('aria-checked', String(plugin.enabled));
   toggle.setAttribute('aria-label', plugin.name);
-  toggle.dataset.part = 'toggle';
   // A broken one can only be switched off.
   toggle.disabled = plugin.status === 'broken' && !plugin.enabled;
 
@@ -265,36 +285,31 @@ function drawCard(card, plugin) {
   problem.setAttribute('role', 'alert');
   about.append(problem);
 
-  card.head.replaceChildren(toggle, about, element('span', 'status ' + className, word));
-  if (plugin.settings) {
-    const more = button(card.body.hidden ? 'Settings' : 'Close', () => {
-      card.body.hidden = !card.body.hidden;
-      more.textContent = card.body.hidden ? 'Settings' : 'Close';
-      more.setAttribute('aria-expanded', String(!card.body.hidden));
-    });
-    more.setAttribute('aria-expanded', String(!card.body.hidden));
-    more.setAttribute('aria-label', `Settings of ${plugin.name}`);
-    more.dataset.part = 'more';
-    card.head.append(more);
-  }
-  if (focused) card.head.querySelector(`[data-part="${focused}"]`)?.focus();
+  card.item.replaceChildren(element('span', 'plugin-name', plugin.name), element('span', 'status ' + className, word));
+  card.head.replaceChildren(about, element('span', 'status ' + className, word), toggle);
+  if (focused) toggle.focus();
+  card.alerts.replaceChildren(...alerts(plugin));
 
   // What somebody is typing stays until they save it.
-  const drawn = JSON.stringify({ ...plugin, status: 0, reason: 0 });
+  const drawn = JSON.stringify({ ...plugin, status: 0, reason: 0, errors: 0, conflicts: 0 });
   if (card.dirty || card.drawn === drawn) return;
   card.drawn = drawn;
   const saved = card.body.contains(document.activeElement) ? document.activeElement.closest('form')?.dataset.part : null;
+  const open = card.body.querySelector('details')?.open;
   card.body.replaceChildren(...plugin.settings ? cardBody(card, plugin) : []);
+  if (open) card.body.querySelector('details').open = true;
   if (saved) card.body.querySelector(`form[data-part="${saved}"] [type="submit"]`)?.focus();
 }
 
 const sentence = (text) => text[0].toUpperCase() + text.slice(1) + '.';
 
 function cardBody(card, plugin) {
-  const parts = [];
-  if (plugin.conflicts.length) parts.push(...plugin.conflicts.map((text) => element('p', 'WARN', text)));
-  if (plugin.settings.length) parts.push(settingsForm(card, plugin));
-  parts.push(facts(plugin));
+  return [...plugin.settings.length ? [settingsForm(card, plugin)] : [], facts(plugin)];
+}
+
+/** Drawn anew each time, also while somebody is typing in the form below. */
+function alerts(plugin) {
+  const parts = (plugin.conflicts ?? []).map((text) => element('p', 'WARN', text));
   if (plugin.errors.length) {
     const list = element('ul', 'plugin-errors');
     for (const { time, where, message } of plugin.errors) {
@@ -462,9 +477,9 @@ function facts(plugin) {
   add('May', ...plugin.permissions);
   add('Commands', ...plugin.commands.map(({ name, aliases, description }) =>
     `${[name, ...aliases].map((n) => (n.startsWith('/') ? n : '/proxal ' + n)).join(', ')} — ${description}`));
-  const box = element('div');
+  const box = element('details');
   const problem = element('p', 'wrong');
-  box.append(list, button('Reload plugin', async (el) => {
+  box.append(element('summary', '', 'Details'), list, button('Reload plugin', async (el) => {
     el.disabled = true;
     problem.textContent = await ask({ do: 'reload', id: plugin.id }) ?? '';
     el.disabled = false;
