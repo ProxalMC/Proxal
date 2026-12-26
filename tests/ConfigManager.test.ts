@@ -149,6 +149,14 @@ function buildChunk(type: string, data: Buffer): Buffer {
 }
 
 describe('config file safety', () => {
+  it('replaces the old default MOTD, and no other', () => {
+    const cm = new ConfigManager(tmpDir);
+    for (const [motd, loaded] of [['§6Proxal §7Proxy', DEFAULT_CONFIG.motd], ['§6Mine', '§6Mine']]) {
+      fs.writeFileSync(path.join(tmpDir, 'config.json'), JSON.stringify({ motd }));
+      expect(cm.load().motd).toBe(loaded);
+    }
+  });
+
   it('keeps an unreadable config.json aside instead of losing it on the next save', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const cm = new ConfigManager(tmpDir);

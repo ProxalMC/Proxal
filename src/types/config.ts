@@ -18,6 +18,7 @@ export interface ProxalConfig {
   listenHost: string;
   defaultServer: string;
   servers: ServerEntry[];
+  /** `{server}` becomes the default server's name. */
   motd: string;
   maxPlayers: number;
   favicon: string | null;
@@ -54,7 +55,7 @@ export const DEFAULT_CONFIG: ProxalConfig = {
   servers: [
     { name: 'hypixel', host: 'mc.hypixel.net', port: 25565 },
   ],
-  motd: '§6Proxal §7Proxy',
+  motd: '§f§lProxal\n§b→ §7{server}',
   maxPlayers: 1,
   favicon: null,
   onlineCount: 'real',

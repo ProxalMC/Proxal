@@ -94,6 +94,7 @@ export default class Bedwars implements Plugin<BedwarsConfig> {
       isQueued: () => engine.isQueued(),
       idle: () => engine.idle(),
       showStats: username => engine.showStats(username),
+      hypixelPlayer: uuid => this.hypixel.fetchPlayer(uuid),
     } satisfies BedwarsService);
   }
 

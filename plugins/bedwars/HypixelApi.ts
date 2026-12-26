@@ -72,6 +72,12 @@ export class HypixelApi {
 
   /** Returns null when Hypixel has never seen the account. */
   async fetchStats(uuid: string): Promise<BedwarsStats | null> {
+    const player = await this.fetchPlayer(uuid);
+    return player && parsePlayer(uuid, player);
+  }
+
+  /** All that Hypixel says about an account. Null like above. */
+  async fetchPlayer(uuid: string): Promise<Record<string, unknown> | null> {
     const key = this.getKey();
     if (!key) throw new HypixelError('no-key', 'No Hypixel API key configured');
 
@@ -91,6 +97,6 @@ export class HypixelApi {
     const player = body['player'];
     if (!player || typeof player !== 'object') return null;
 
-    return parsePlayer(uuid, player as Record<string, unknown>);
+    return player as Record<string, unknown>;
   }
 }
