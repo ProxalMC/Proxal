@@ -2,7 +2,7 @@
   "name": "proxal",
   "version": "0.2.0",
   "private": true,
-  "description": "A Minecraft proxy for 1.8 to 26.4 with plugins",
+  "description": "A Minecraft proxy for 1.8 to 26.4.1 with plugins",
   "license": "GPL-3.0-only",
   "repository": "github:ProxalMC/Proxal",
   "type": "commonjs",

@@ -58,7 +58,7 @@ describe('the key exchange of 26.4', () => {
     expect(answer).toEqual({ publicKey: client.publicKey, signature: Buffer.alloc(32, 0xab) });
   });
 
-  describe('through Proxal', () => {
+  describe.each(['26.4', '26.4.1'])('through Proxal on %s', (version) => {
     const id = '11111111222233334444555555555555';
     let joined: string | null;
     let known: boolean;
@@ -75,7 +75,7 @@ describe('the key exchange of 26.4', () => {
         const query = new URL(url).searchParams;
         return known && query.get('serverId') === joined ? Response.json({ id, name: query.get('username') }) : new Response(null, { status: 204 });
       });
-      rig.version = '26.4';
+      rig.version = version;
       rig.account = { haveCredentials: true, accessToken: 'of the player' };
       rig.settings = { locale: 'de_de', particleStatus: 'all' };
     });
@@ -128,6 +128,16 @@ it.each([
   const params = reads(version, 'play', false, hex);
   expect(params).toEqual({ entityId: 300, move: expected });
   expect(createSerializer({ version, state: 'play', isServer: true }).createPacketBuffer({ name: 'rel_entity_move', params }).toString('hex')).toBe(hex);
+});
+
+it.each([
+  ['26.4', '166d696e6563726166743a616476616e63655f74696d650474727565216d696e6563726166743a77617465725f736f757263655f636f6e76657273696f6e023137',
+    [{ name: 'minecraft:advance_time', value: 'true' }, { name: 'minecraft:water_source_conversion', value: '17' }]],
+  ['26.4.1', '0004747275653a023137', [{ ruleId: 0, value: 'true' }, { ruleId: 58, value: '17' }]],
+])('reads and writes game rules on %s', (version, rules, entries) => {
+  const hex = `${idOf(version, 'play', 'toServer', 'set_game_rule')}02${rules}`;
+  expect(reads(version, 'play', true, hex)).toEqual({ entries });
+  expect(createSerializer({ version, state: 'play', isServer: false }).createPacketBuffer({ name: 'set_game_rule', params: { entries } }).toString('hex')).toBe(hex);
 });
 
 it.each(['1.20.4', '26.4'])('passes on all equipment of an entity on %s', (version) => {

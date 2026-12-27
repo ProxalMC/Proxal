@@ -9,15 +9,15 @@ import { type } from './helpers/versions';
 const minecraftData = require('minecraft-data');
 const mc = require('minecraft-protocol');
 
-it('knows every release from 1.8 to 26.4 by its number, and nothing else', () => {
+it('knows every release from 1.8 to 26.4.1 by its number, and nothing else', () => {
   const releases = (minecraftData.versions.pc as Array<{ releaseType: string; version: number; minecraftVersion: string }>)
     .filter(({ releaseType, version }) => releaseType === 'release' && version > 0);
   for (const { version, minecraftVersion } of releases) {
-    expect(Dialect.supports(version), minecraftVersion).toBe(version >= 47 && version <= 778);
+    expect(Dialect.supports(version), minecraftVersion).toBe(version >= 47 && version <= 779);
     // This is what the connection to the server is opened with.
     if (Dialect.supports(version)) expect(minecraftData(new Dialect(version).version).version.version, minecraftVersion).toBe(version);
   }
-  for (const snapshot of [48, 76, 106, 779, 0, -1, 0x40000001]) expect(Dialect.supports(snapshot)).toBe(false);
+  for (const snapshot of [48, 76, 106, 780, 0, -1, 0x40000001]) expect(Dialect.supports(snapshot)).toBe(false);
 });
 
 let rig: ProxyRig;
@@ -62,11 +62,11 @@ describe('a version Proxal does not know', () => {
   it.each(['1.7.10'])('%s is told so in the server list and on joining', async (version) => {
     await rig.start();
     const { version: shown } = await mc.ping({ host: '127.0.0.1', port: rig.port, version });
-    expect(shown).toEqual({ name: 'Proxal 1.8 - 26.4', protocol: -1 });
+    expect(shown).toEqual({ name: 'Proxal 1.8 - 26.4.1', protocol: -1 });
 
     const player = mc.createClient({ host: '127.0.0.1', port: rig.port, version, username: 'Tester', auth: 'offline', hideErrors: true });
     const reason = await new Promise<string>((resolve) => { player.on('disconnect', (d: { reason: string }) => resolve(d.reason)); player.on('error', () => {}); });
-    expect(JSON.parse(reason).text).toContain('Proxal works with Minecraft 1.8 - 26.4');
+    expect(JSON.parse(reason).text).toContain('Proxal works with Minecraft 1.8 - 26.4.1');
     expect(rig.proxy.getUsername()).toBeNull();
   });
 });
