@@ -2,6 +2,8 @@
 
 Proxal is a Minecraft proxy written in TypeScript, for 1.8 to 26.4.1. It sits between your Minecraft client and any server. On its own it only connects you, passes everything on, and lets you switch servers without relaunching. Everything else is a [plugin](#plugins) that you turn on and off in the [dashboard](#dashboard) while you play.
 
+> **Proxal is in alpha.** There can be bugs, and things may still change between versions. If you find a bug, please [report it](https://github.com/ProxalMC/Proxal/issues).
+
 ---
 
 ## Requirements
