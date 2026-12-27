@@ -1,10 +1,11 @@
 /**
- * What the released minecraft-data and minecraft-protocol lack for 26.2 to 26.4.
+ * What the released minecraft-data and minecraft-protocol lack for 26.2 to 26.4.1.
  * Has to be loaded before the first connection, which is when the packets are compiled.
  *
  * The packets are from open pull requests to PrismarineJS/minecraft-data (MIT), with
  * every packet id compared to the reports of Mojang's own data generator:
  * 26.2 is #1219 at 282f19b, 26.3 is #1345 at 312f3ca, 26.4 is #1359 at df944ad.
+ * 26.4.1 is 26.4 with one packet changed, as a comparison of the game's classes shows.
  * Once a release brings a version along, its file here is not used any more and can go.
  */
 import v26_2 from './protocol/26.2.json';
@@ -17,13 +18,42 @@ type SizeOf = (value: never) => number;
 type Compiler = { callType(type: unknown, offset: string): string; wrapCode(code: string): string };
 
 const { pc } = require('minecraft-data/data') as { pc: Record<string, object> };
+const { versions, versionsByMinecraftVersion, postNettyVersionsByProtocolVersion } = require('minecraft-data') as {
+  versions: { pc: object[] };
+  versionsByMinecraftVersion: { pc: Record<string, object> };
+  postNettyVersionsByProtocolVersion: { pc: Record<number, object[]> };
+};
 const types = require('minecraft-protocol/src/datatypes/compiler-minecraft') as Record<'Read' | 'Write' | 'SizeOf', Record<string, unknown>>;
 const { types: { varint: [readVarInt, writeVarInt, sizeOfVarInt] }, utils: { PartialReadError } } = require('protodef') as {
   types: { varint: [(buffer: Buffer, offset: number) => { value: number; size: number }, (value: number, buffer: Buffer, offset: number) => number, (value: number) => number] };
   utils: { PartialReadError: new (message: string) => Error };
 };
 
-for (const [name, version, protocol] of [['26.2', 776, v26_2], ['26.3', 777, v26_3], ['26.4', 778, v26_4]] as const) {
+// Game rules are sent as their number in the registry now, and no longer by name.
+const { toServer } = v26_4.play;
+const gameRule = ['container', [{ name: 'ruleId', type: 'varint' }, { name: 'value', type: 'string' }]];
+const v26_4_1 = {
+  ...v26_4,
+  play: {
+    ...v26_4.play,
+    toServer: {
+      types: {
+        ...toServer.types,
+        packet_set_game_rule: ['container', [{ name: 'entries', type: ['array', { countType: 'varint', type: gameRule }] }]],
+      },
+    },
+  },
+};
+
+// The other versions are in the list of minecraft-data already. Without it, a version is not found by its number.
+if (!versionsByMinecraftVersion.pc['26.4.1']) {
+  const release = { minecraftVersion: '26.4.1', version: 779, dataVersion: 5141, usesNetty: true, majorVersion: '26.4', releaseType: 'release' };
+  versions.pc.unshift(release);
+  versionsByMinecraftVersion.pc['26.4.1'] = release;
+  postNettyVersionsByProtocolVersion.pc[779] = [release];
+}
+
+for (const [name, version, protocol] of [['26.2', 776, v26_2], ['26.3', 777, v26_3], ['26.4', 778, v26_4], ['26.4.1', 779, v26_4_1]] as const) {
   // Blocks, items and the like stay those of 26.1: Proxal only reads packets.
   pc[name] ??= Object.create(pc['26.1']!, {
     protocol: { value: protocol },

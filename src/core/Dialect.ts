@@ -12,10 +12,10 @@ interface VersionData {
 }
 const minecraftData = require('minecraft-data') as (version: number | string) => VersionData | null;
 
-/** 1.8 and 26.4, as numbers of the protocol. */
+/** 1.8 and 26.4.1, as numbers of the protocol. */
 const OLDEST = 47;
-const NEWEST = 778;
-export const SUPPORTED = '1.8 - 26.4';
+const NEWEST = 779;
+export const SUPPORTED = '1.8 - 26.4.1';
 
 const NO_SENDER = '00000000-0000-0000-0000-000000000000';
 const ACTION_BAR = 2;
