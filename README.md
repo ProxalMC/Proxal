@@ -365,6 +365,11 @@ What it does:
   a single private game is forgotten when you leave its server. If your private games are worded
   differently, add the wording to *Marks of a private game* in the dashboard or pin the state by hand
   with `/proxal bw private on`; `/proxal bw private` alone reports what it currently thinks.
+- **Game history** — every game you finish or leave is written down with its result, mode, map,
+  time, kills, final kills, beds and deaths, who final killed you and which team won. The
+  dashboard shows the last 50, and all of them stay on your computer, in
+  `data/data/bedwars/data.db`. Going back with `/rejoin` continues the same entry. Private
+  games are left out. While you are nicked, chat only has your nick, so those numbers show as `—`.
 - **Nick handling** — a name with no Mojang profile or no Hypixel record shows as
   `[NICK]` and counts as mid-threat (50) in rankings, since unknown is not harmless.
 
@@ -604,10 +609,11 @@ Type `/proxal dashboard` in-game and click the link. The page shows
 
 Plugins can bring a tab along, which is there while they are switched on:
 
-- **Game** (BedWars): the enemy teams still in your game, strongest first, with stars, FKDR, WLR,
+- **BedWars Game** (BedWars): the enemy teams still in your game, strongest first, with stars, FKDR, WLR,
   threat and blacklist tags of the players they have left. It is ranked like the action bar, and
   stays empty in a private game while Proxal is quiet there. With team ranking and the action bar
   both switched off, Proxal looks nobody up and only the team names are left. Phones leave out WLR.
+  Below are your last 50 games, see [Game history](#bedwars-utilities).
 - **Anticheat**: every alert that went out.
 
 It also shows the Microsoft code while a sign-in is waiting. A page that was just opened gets the

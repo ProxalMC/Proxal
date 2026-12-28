@@ -13,6 +13,12 @@
 .team .table th:first-child { width: 48%; overflow-wrap: anywhere; }
 .team td, .team td .mc-text { white-space: nowrap; }
 
+.games { margin-top: calc(var(--gap) * 2); }
+.games h2 { margin-bottom: 10px; }
+.games .scroller { overflow-x: auto; }
+.games .table :is(th, td) { white-space: nowrap; }
+.games .table .detail td { padding-top: 0; border-top: 0; color: var(--text-dim); font-size: var(--size-small); text-align: left; }
+
 @media (max-width: 600px) {
   .team .table :is(th, td) { padding-left: 6px; }
   .team .table th:first-child { width: 49%; padding-left: 0; }

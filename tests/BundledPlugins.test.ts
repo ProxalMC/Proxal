@@ -76,6 +76,33 @@ describe('what every bundled plugin keeps to', () => {
   });
 });
 
+describe('the BedWars history', () => {
+  /** What its dashboard tab was last told to show. */
+  const shown = (): unknown => (rig.core as unknown as { plugins: { host: { showTab: { mock: { lastCall: unknown[] } } } } }).plugins.host.showTab.mock.lastCall[1];
+  const watch = (): void => { vi.spyOn((rig.core.plugins as unknown as { host: { showTab(id: string, data: unknown): void } }).host, 'showTab'); };
+
+  it('is on the dashboard while nobody plays, and still there after a restart', async () => {
+    const config = { bedwars: { hypixelApiKey: 'k', autoWho: false } };
+    await rig.start(config, PLUGINS);
+    watch();
+    const player = await rig.join();
+    rig.servers.hypixel.say(START);
+    rig.servers.hypixel.say('Alice was killed by Tester.');
+    await until(() => chatOf(player).includes('Alice was killed'));
+    await rig.leave();
+    const games = [expect.objectContaining({ id: 1, result: 'left', kills: 1 })];
+    expect(shown()).toEqual({ teams: null, games });
+
+    await rig.restart({}, PLUGINS);
+    watch();
+    rig.core.plugins.setEnabled('bedwars', false);
+    rig.core.plugins.setEnabled('bedwars', true);
+    await until(() => rig.plugins()['bedwars']!['status'] === 'waiting');
+    expect(shown()).toEqual({ teams: null, games });
+    expect(rig.logged.filter(line => /^(error|warn)/.test(line))).toEqual([]);
+  });
+});
+
 describe('BedWars and the blacklist', () => {
   const config = { bedwars: { hypixelApiKey: 'k', autoWhoDelayMs: 0 }, blacklist: { urchinApiKey: 'k', alerts: { delayMs: 0 } } };
   const names = (player: Player): Record<string, string> => Object.assign({}, ...player.got.filter(p => p.name === 'player_info')
