@@ -57,12 +57,12 @@ export function partyPrivacy(message: string): boolean | null {
 
 const NUMBERS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, EIGHT: 8 };
 
-/** The mode in a /locraw reply, or null when the line is not one from inside a BedWars game. */
-export function parseLocraw(line: string): { mode: string | null } | null {
+/** Mode and map in a /locraw reply, both null outside a BedWars game. Null when the line is not one. */
+export function parseLocraw(line: string): { mode: string | null; map: string | null } | null {
   if (!line.startsWith('{"server":')) return null;
   try {
-    const { gametype, mode } = JSON.parse(line) as { gametype?: string; mode?: string };
-    return { mode: gametype === 'BEDWARS' && mode ? mode : null };
+    const { gametype, mode, map } = JSON.parse(line) as { gametype?: string; mode?: string; map?: string };
+    return gametype === 'BEDWARS' && mode ? { mode, map: map ?? null } : { mode: null, map: null };
   } catch {
     return null;
   }

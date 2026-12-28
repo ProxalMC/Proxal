@@ -128,6 +128,10 @@ describe('phase lines', () => {
     expect(isGameStart('Reward Summary', DIVIDER)).toBe(false);
   });
 
+  it('does not take the banner of a game that just ended for a new one', () => {
+    expect(isGameStart('Alice: gg', `${DIVIDER}\n  Bed Wars\n\n  1st Killer - Alice - 3\n${DIVIDER}`)).toBe(false);
+  });
+
   it('detects a pre-game lobby join', () => {
     expect(parseLobbyJoin('Alice has joined (3/16)!')).toBe('Alice');
     expect(parseLobbyJoin('Alice joined')).toBeNull();

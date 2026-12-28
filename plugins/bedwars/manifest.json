@@ -1,7 +1,7 @@
 {
   "id": "bedwars",
   "name": "BedWars",
-  "description": "Looks up the players of your BedWars game and ranks the enemy teams, in chat, the tab list, the action bar and here.",
+  "description": "Looks up the players of your BedWars game and ranks the enemy teams, in chat, the tab list, the action bar and the dashboard. Keeps a history of your games.",
   "version": "1.0.0",
   "author": "Proxal",
   "apiVersion": 1,
@@ -10,7 +10,7 @@
   "minecraftVersions": ["1.8"],
   "servers": ["*.hypixel.net"],
   "permissions": ["packets:read", "packets:modify", "client:send", "server:auto-commands"],
-  "tab": "Game",
+  "tab": "BedWars Game",
   "commands": [
     {
       "name": "bw",

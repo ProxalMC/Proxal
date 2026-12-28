@@ -100,12 +100,13 @@ const START_SENTENCE = 'Protect your bed and destroy the enemy beds';
  * Two detectors, because neither covers everything: the classic sentence is
  * absent in the dream modes, and the divider-plus-title banner needs the line
  * before it — which may arrive in the same multi-line message or in the
- * previous one, so `previous` carries the last message seen.
+ * previous one, so `previous` carries the last message seen. Only its last line
+ * counts: a whole banner in there has been dealt with, and may be that of an end.
  */
 export function isGameStart(message: string, previous = ''): boolean {
   if (message.includes(START_SENTENCE)) return true;
 
-  const lines = [...previous.split('\n'), ...message.split('\n')];
+  const lines = [...previous.split('\n').slice(-1), ...message.split('\n')];
   for (let i = 1; i < lines.length; i++) {
     if (isDivider(lines[i - 1]) && START_TITLES.includes(lines[i].trim())) return true;
   }

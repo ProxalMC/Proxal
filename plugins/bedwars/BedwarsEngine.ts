@@ -4,12 +4,13 @@ import type { TeamState } from '../../src/types/state';
 import { BedwarsConfig, GamePlayer, GameTeam, PlayerStats } from './types';
 import { MojangError } from '../../src/sdk';
 import { HypixelError } from './HypixelApi';
+import type { GameRecorder } from './GameHistory';
 import { StatsService } from './StatsService';
 import { fkdrColor, formatDetailed, formatStar, formatStatLine, nickBadge, starColor } from './StatsFormatter';
 import { formatRanking, playerThreat, rankTeams, threatColor } from './TeamRanking';
 import { findTeamColor, teamColorCode } from '../_lib/teams';
 import { SidebarTeam, parseSidebarTeams, sanitize } from './Sidebar';
-import { messageAnnouncesPrivateGame, parseLocraw, partyPrivacy, privateBySize } from './PrivateGame';
+import { isPlayerAuthored, messageAnnouncesPrivateGame, parseLocraw, partyPrivacy, privateBySize } from './PrivateGame';
 import { parseGameJoin } from '../_lib/PartyParser';
 import {
   extractText, isGameEnd, isGameStart, mentionsName, stripColor,
@@ -70,6 +71,8 @@ export interface BedwarsDeps {
    * turn up later out of context.
    */
   prefetchBadges?(usernames: string[]): Promise<void>;
+  /** Optional: writes the games down. */
+  recorder?: GameRecorder;
 }
 
 export class BedwarsEngine {
@@ -141,6 +144,8 @@ export class BedwarsEngine {
         const sameWorld = name === 'respawn' && dimension === this.dimension;
         this.dimension = dimension;
         if (sameWorld) return;
+        // First, while it is still known what kind of game this was.
+        this.finishRecord(false);
         this.forgetQueue();
         if (this.phase === 'lobby') return;
         this.endGame();
@@ -160,6 +165,7 @@ export class BedwarsEngine {
   }
 
   reset(): void {
+    this.finishRecord(false);
     // Direct, not setPhase: the client is about to get a new tab list.
     this.phase = 'lobby';
     this.generation++;
@@ -240,6 +246,7 @@ export class BedwarsEngine {
 
   /** What was learned about the current server's game, which the next one does not share. */
   private forgetQueue(): void {
+    this.deps.recorder?.forgetQueue();
     this.privateGame = false;
     this.queueSize = null;
     this.mode = null;
@@ -290,7 +297,8 @@ export class BedwarsEngine {
    * lobby switch, so the entries are repainted by the phase change rather
    * than abandoned.
    */
-  private endGame(): void {
+  private endGame(finished = false): void {
+    this.finishRecord(finished);
     this.generation++;
     this.setPhase('lobby');
     this.awaitingWho = false;
@@ -301,6 +309,11 @@ export class BedwarsEngine {
     this.sidebarStale = true;
     this.finalKilled.clear();
     this.eliminatedTeams.clear();
+  }
+
+  /** Does nothing when the game is written down already. */
+  private finishRecord(finished: boolean): void {
+    this.deps.recorder?.finish(finished, !this.isPrivateGame());
   }
 
   /** Every outgoing chat line goes through here so debugChat can see it too. */
@@ -330,6 +343,9 @@ export class BedwarsEngine {
     const config = this.deps.getConfig();
     const previous = this.previousLine;
     this.previousLine = line;
+    // Anybody can type what a banner says.
+    const typed = isPlayerAuthored(line);
+    if (!typed) this.deps.recorder?.line(line);
 
     // Before any of the routing below, because the banner that announces a
     // private game arrives in the same window as the start banner — and the
@@ -345,6 +361,7 @@ export class BedwarsEngine {
       const consumed = this.awaitingMode;
       this.awaitingMode = false;
       this.mode = locraw.mode;
+      this.deps.recorder?.locraw(locraw.mode, locraw.map);
       this.checkQueueSize();
       return consumed;
     }
@@ -358,7 +375,8 @@ export class BedwarsEngine {
     }
 
     // The banner spans several lines, so only the first one may trigger.
-    if (this.phase !== 'ingame' && isGameStart(line, previous)) {
+    if (!typed && this.phase !== 'ingame' && isGameStart(line, previous)) {
+      this.deps.recorder?.begin(false);
       this.setPhase('ingame');
       this.shownThisLobby.clear();
       this.finalKilled.clear();
@@ -369,8 +387,8 @@ export class BedwarsEngine {
       return false;
     }
 
-    if (isGameEnd(line)) {
-      this.endGame();
+    if (!typed && isGameEnd(line)) {
+      this.endGame(true);
       return false;
     }
 
@@ -597,6 +615,7 @@ export class BedwarsEngine {
     const teams = parseSidebarTeams(raw);
     this.adoptSidebarPhase(teams);
     this.checkScoreboard();
+    this.deps.recorder?.beat(this.phase === 'pregame');
     if (!config.bestTeamActionbar) return null;
 
     if (config.debugChat) {
@@ -633,6 +652,8 @@ export class BedwarsEngine {
     if (teams.length < 2) this.sidebarStale = false;
     if (this.phase === 'ingame' || teams.length < 2 || this.sidebarStale) return;
 
+    // From the queue it is the start, only seen before its banner.
+    this.deps.recorder?.begin(this.phase !== 'pregame');
     this.setPhase('ingame');
     this.finalKilled.clear();
     this.eliminatedTeams.clear();
