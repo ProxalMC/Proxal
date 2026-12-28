@@ -62,7 +62,7 @@ describe('files', () => {
     expect(page).toContain('200 OK');
     expect(page).toContain("default-src 'self'");
     const links = [...page.matchAll(/(?:href|src)="([^"#]+)"/g)].map(m => `/${m[1]}`);
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(6);
     const css = await get('/design/proxal.css');
     const fonts = [...css.matchAll(/url\((fonts\/[^)]+)\)/g)].map(m => `/design/${m[1]}`);
     expect(fonts).toHaveLength(2);
