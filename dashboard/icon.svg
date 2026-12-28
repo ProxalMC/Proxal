@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">Proxal</title>
+  <path fill="#070d17" d="M0 0H64V64H0Z"/>
+  <g transform="translate(8 8)">
+    <path fill="#5fe3c0" fill-rule="evenodd" d="M0 6H9V12H12V18H15V24H18V30H21V36H27V30H30V24H33V18H36V12H39V6H48V42H42V48H6V42H0Z"/>
+    <path fill="#eaf6f4" fill-rule="evenodd" d="M15 0H33V6H30V12H27V18H21V12H18V6H15Z"/>
+  </g>
+</svg>

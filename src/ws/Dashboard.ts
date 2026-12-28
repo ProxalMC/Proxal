@@ -13,6 +13,7 @@ import { VERSION } from '../constants';
  */
 const FILES: Record<string, string> = {
   '/': 'index.html',
+  '/icon.svg': 'icon.svg',
   '/dashboard.css': 'dashboard.css',
   '/dashboard.js': 'dashboard.js',
   '/design/proxal.css': 'design/proxal.css',
@@ -24,7 +25,7 @@ const FILES: Record<string, string> = {
 };
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml',
 };
 const HEADERS = {
   // The page shows names and chat typed by strangers. It never treats them as markup, and this is the second lock.
