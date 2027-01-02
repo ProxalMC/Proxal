@@ -18,7 +18,7 @@
     "chokidar": "^3.6.0",
     "minecraft-data": "^3.120.0",
     "minecraft-protocol": "1.68.0",
-    "open": "^8.4.2",
+    "open": "^11.0.4",
     "prismarine-auth": "^3.1.1",
     "prismarine-chunk": "^1.40.0",
     "prismarine-nbt": "^2.8.0",
